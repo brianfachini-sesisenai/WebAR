@@ -99,7 +99,8 @@
 
     <!-- Ficha técnica da peça selecionada -->
     <aside id="painel-ficha" class="painel-ficha oculto">
-      <button id="bt-fechar-ficha" class="bt-fechar" aria-label="Fechar ficha técnica">✕</button>
+      <button id="bt-fechar-ficha" class="bt-fechar" data-icone="x"
+              aria-label="Fechar ficha técnica"></button>
     </aside>
 
     <!-- Log de eventos e alarmes -->
@@ -107,11 +108,13 @@
 
     <!-- Barra de comandos -->
     <nav class="barra-comandos" aria-label="Comandos">
-      <button id="bt-motor"    class="bt">▶ Ligar motor</button>
-      <button id="bt-falha"    class="bt">⚠ Injetar falha</button>
-      <button id="bt-explodir" class="bt">⛶ Vista explodida</button>
-      <button id="bt-reset"    class="bt">⟲ Reset</button>
-      <a href="index.html" class="bt bt-secundario">← Início</a>
+      <!-- O ícone é injetado pelo interface.js a partir do data-icone, para o
+           desenho SVG não precisar ser repetido em cada página. -->
+      <button id="bt-motor"    class="bt" data-icone="play"><span>Ligar motor</span></button>
+      <button id="bt-falha"    class="bt" data-icone="triangle-alert"><span>Injetar falha</span></button>
+      <button id="bt-explodir" class="bt" data-icone="maximize-2"><span>Vista explodida</span></button>
+      <button id="bt-reset"    class="bt" data-icone="rotate-ccw"><span>Reset</span></button>
+      <a href="index.html" class="bt bt-secundario" data-icone="arrow-left"><span>Início</span></a>
     </nav>
 
     <!-- Dica exibida enquanto o marcador não está visível -->

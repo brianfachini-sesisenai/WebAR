@@ -1,7 +1,9 @@
 # Gêmeo Digital em Realidade Aumentada — Motor Industrial
 
 > [!NOTE]
-> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests, basta inserir as imagens em `docs/capturas/` e incorporar os resumos individuais restantes de `docs/parte-*.md`.
+> **Status:** aplicação publicada e documentação consolidada. Pendências: a
+> captura da tela de Realidade Aumentada feita no tablet e os resumos
+> individuais restantes em `docs/parte-*.md`.
 
 Protótipo **WebAR** de visualização e monitoramento de um motor de indução trifásico industrial, desenvolvido na Unidade Curricular de **Realidade Virtual aplicada à Simulação Industrial** — **Turma MA77**.
 
@@ -12,10 +14,15 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 | Item | Endereço |
 |---|---|
 | **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
-| **Aplicação (Vercel)** | https://webar-tawny.vercel.app/ |
+| **Aplicação publicada** | https://webar-tawny.vercel.app |
 | **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
 
-> A aplicação é publicada no **Vercel**, e não no GitHub Pages, porque o Pages
+**Acesso rápido:**
+[Realidade Aumentada](https://webar-tawny.vercel.app/ar.html) ·
+[Modo 3D](https://webar-tawny.vercel.app/visualizador.html) ·
+[Equipe e referências](https://webar-tawny.vercel.app/sobre.html)
+
+> A aplicação é publicada na **Vercel**, e não no GitHub Pages, porque o Pages
 > serve apenas arquivos estáticos e não executa a API de telemetria em `/api`.
 
 ---
@@ -81,6 +88,7 @@ flowchart LR
 | **JavaScript** | ES5/ES6 | Simulação de telemetria, câmera orbital, fichas técnicas e reatividade do HUD |
 | **A-Frame** | `1.5.0` | Renderização WebGL/3D declarativa e componentes customizados |
 | **AR.js** | `3.4` | Rastreamento de marcador Hiro via câmera diretamente no navegador |
+| **Lucide** | `1.91` | Conjunto de ícones do HUD (licença ISC), com os traçados SVG embutidos no código para não depender de CDN |
 
 ---
 
@@ -122,13 +130,35 @@ flowchart LR
 
 ## 📸 Capturas de tela
 
-> _(Salvar as imagens em `docs/capturas/` após a publicação na Vercel e atualizar os caminhos abaixo.)_
+### Página inicial
 
-| Tela | Tablet | Desktop |
-|---|---|---|
-| **Página inicial (`index.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
-| **Realidade Aumentada (`ar.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
-| **Modo 3D (`visualizador.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
+![Página inicial do projeto](docs/capturas/pagina-inicial.png)
+
+### HUD de monitoramento
+
+Os seis sensores em operação normal, com minigráficos e limiares de alarme.
+
+![HUD de monitoramento em operação normal](docs/capturas/hud-operacao-normal.png)
+
+### Ficha técnica por componente
+
+Ao tocar numa peça do motor, o painel abre com função, dados de engenharia,
+orientação de manutenção e o alerta de segurança da norma aplicável.
+
+![Painel de ficha técnica da caixa de ligação](docs/capturas/ficha-tecnica.png)
+
+### Vista explodida
+
+![Motor em vista explodida](docs/capturas/vista-explodida.png)
+
+### Equipe e referências
+
+![Página de equipe e referências normativas](docs/capturas/equipe-referencias.png)
+
+> As capturas do HUD foram feitas no modo sem câmera, para mostrar a interface
+> com nitidez. A captura da tela de Realidade Aumentada com o vídeo da câmera
+> precisa ser feita no tablet, e ainda está pendente — assim como a do modo 3D,
+> que depende de `visualizador.html` ficar pronto.
 
 ---
 
