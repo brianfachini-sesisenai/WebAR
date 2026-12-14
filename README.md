@@ -1,7 +1,7 @@
 # Gêmeo Digital em Realidade Aumentada — Motor Industrial
 
 > [!NOTE]
-> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests e a publicação no GitHub Pages, basta preencher o link do site publicado, inserir as imagens em `docs/capturas/` e incorporar os resumos individuais de `docs/parte-*.md`.
+> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests e a publicação na Vercel, basta preencher o link do site publicado, inserir as imagens em `docs/capturas/` e incorporar os resumos individuais de `docs/parte-*.md`.
 
 Protótipo **WebAR** de visualização e monitoramento de um motor de indução trifásico industrial, desenvolvido na Unidade Curricular de **Realidade Virtual aplicada à Simulação Industrial** — **Turma MA77**.
 
@@ -12,8 +12,11 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 | Item | Endereço |
 |---|---|
 | **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
-| **Aplicação (GitHub Pages)** | _(preencher após publicação)_ |
-| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+| **Aplicação (Vercel)** | _(preencher após publicação)_ |
+| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+
+> A aplicação é publicada na **Vercel**, e não no GitHub Pages, porque o Pages
+> serve apenas arquivos estáticos e não executa a API de telemetria em `/api`.
 
 ---
 
@@ -23,8 +26,8 @@ O projeto demonstra a aplicação de um **Gêmeo Digital** diretamente no navega
 
 | Modo | Página | Quando usar | Recursos principais |
 |---|---|---|---|
-| **Realidade Aumentada (WebAR)** | [`ar.html`](ar.html) | Celular ou computador com câmera em `https://` | Rastreamento do marcador Hiro, motor 3D sobreposto ao vídeo e HUD translúcido |
-| **Visualizador 3D (Plano B)** | [`visualizador.html`](visualizador.html) | Computadores sem câmera ou ambiente sem marcador | Câmera orbital (arrastar/zoom), lista lateral de peças e mesmo HUD de telemetria |
+| **Realidade Aumentada (WebAR)** | [`ar.html`](ar.html) | Tablet Android em paisagem, acessado por `https://` | Rastreamento do marcador Hiro, motor 3D sobreposto ao vídeo e HUD translúcido |
+| **Visualizador 3D** | [`visualizador.html`](visualizador.html) | Inspeção sem câmera e sem marcador, e rede de segurança na apresentação | Câmera orbital (arrastar/zoom), lista lateral de peças e mesmo HUD de telemetria |
 
 ---
 
@@ -43,7 +46,7 @@ flowchart LR
 | **1. Captura da câmera** | O navegador solicita permissão de vídeo e transmite a imagem ao vivo para a cena WebAR. |
 | **2. Rastreamento do marcador** | O **AR.js** detecta o marcador Hiro e calcula sua posição e orientação 3D em tempo real. |
 | **3. Renderização do modelo** | O **A-Frame** exibe o motor trifásico de 10 peças com rotação proporcional ao RPM e vista explodida. |
-| **4. Telemetria simulada** | O módulo de sensores simula temperatura, vibração, corrente, tensão, rotação e fator de potência, alimentando cards, minigráficos e log de alarmes. |
+| **4. Telemetria simulada** | O módulo de sensores simula temperatura, vibração, rotação, corrente, tensão e carga, alimentando cards, minigráficos e log de alarmes. |
 | **5. Interação com componentes** | Ao tocar em uma peça no 3D (ou na lista lateral), a interface abre sua ficha técnica e destaca os riscos associados. |
 
 ---
@@ -53,15 +56,19 @@ flowchart LR
 > [!IMPORTANT]
 > A Realidade Aumentada no navegador exige contexto seguro (**`https://`** ou **`localhost`**). Nunca teste o modo AR abrindo `index.html` diretamente do disco (`file://`).
 
-1. **Prepare o marcador:** imprima [`assets/marcador-hiro.png`](assets/marcador-hiro.png) seguindo os critérios abaixo.
-2. **Abra o site publicado** pelo link do GitHub Pages.
-3. **Escolha o modo:** clique em **Abrir em AR**, autorize a câmera e aponte para o marcador bem iluminado; se estiver sem câmera, clique em **Abrir no modo 3D**.
+1. **Prepare o marcador:** abra [`assets/marcador-hiro.png`](assets/marcador-hiro.png) na tela de **outro aparelho** (celular ou notebook) e apoie na mesa.
+2. **Baixe o brilho** desse aparelho — reflexo e excesso de luz atrapalham a detecção.
+3. **Abra o site publicado** no tablet, pelo link da Vercel.
+4. **Clique em Abrir em AR**, autorize a câmera e aponte para o marcador, a uns 30 cm.
+5. **Toque nas peças** do motor para ver as informações técnicas.
+
+> Sem câmera disponível? Use **Abrir no modo 3D**, que não precisa de câmera nem de marcador.
 
 | Requisito do marcador Hiro | Especificação |
 |---|---|
-| **Fundo** | Papel branco, sem reflexo |
-| **Tamanho mínimo** | 8 × 8 cm |
-| **Integridade** | Borda preta completa, sem cortes ou dobras |
+| **Exibição** | Na tela de um segundo aparelho, com brilho reduzido |
+| **Tamanho mínimo** | 8 × 8 cm na tela |
+| **Integridade** | Imagem inteira, com a borda preta completa e margem branca em volta |
 
 ---
 
@@ -94,7 +101,10 @@ flowchart LR
 | [`js/orbita.js`](js/orbita.js) | Adriel | Controle de câmera orbital no modo 3D |
 | [`js/fichas.js`](js/fichas.js) | André | Dados de placa do motor e fichas técnicas das 10 peças |
 | [`js/app-ar.js`](js/app-ar.js) | Brian | Detecção do marcador, tratamento de erro de câmera e aviso HTTPS |
-| [`assets/marcador-hiro.png`](assets/marcador-hiro.png) | — | Marcador Hiro oficial para impressão |
+| [`api/leituras.js`](api/leituras.js) | Brian | Função serverless da API de telemetria (ver [`docs/api.md`](docs/api.md)) |
+| [`vercel.json`](vercel.json) | Brian | Configuração de deploy e cabeçalhos da Vercel |
+| `.github/workflows/ci.yml` | Brian | CI: valida nome de branch, sintaxe e contratos a cada Pull Request |
+| [`assets/marcador-hiro.png`](assets/marcador-hiro.png) | — | Marcador Hiro oficial, exibido na tela de um segundo aparelho |
 | [`assets/favicon.svg`](assets/favicon.svg) | Bruno | Ícone vetorial da aplicação |
 
 ---
@@ -103,7 +113,7 @@ flowchart LR
 
 | Integrante | Responsabilidade | Branch sugerida (Conventional Branch) | Relatório individual |
 |---|---|---|---|
-| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, integração de PRs e GitHub Pages | `feat/motor-3d-telemetria-ar` | [`docs/parte-brian.md`](docs/parte-brian.md) |
+| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, API, integração de PRs e deploy na Vercel | `feat/motor-3d-telemetria-ar` · `feat/api-telemetria` | [`docs/parte-brian.md`](docs/parte-brian.md) |
 | **Augusto Pedroti Dantas** | Interface de monitoramento (cards, gráficos, alarmes e painel de ficha técnica) | `feat/interface-hud-monitoramento` | [`docs/parte-augusto.md`](docs/parte-augusto.md) |
 | **Adriel Soares** | Modo 3D sem câmera e controle de câmera orbital | `feat/visualizador-3d-orbita` | [`docs/parte-adriel.md`](docs/parte-adriel.md) |
 | **André Matteussi** | Base de dados técnica das peças e referências normativas | `feat/fichas-tecnicas-e-sobre` | [`docs/parte-andre.md`](docs/parte-andre.md) |
@@ -113,9 +123,9 @@ flowchart LR
 
 ## 📸 Capturas de tela
 
-> _(Salvar as imagens em `docs/capturas/` após a publicação no GitHub Pages e atualizar os caminhos abaixo.)_
+> _(Salvar as imagens em `docs/capturas/` após a publicação e atualizar os caminhos abaixo.)_
 
-| Tela | Desktop | Celular |
+| Tela | Tablet | Desktop |
 |---|---|---|
 | **Página inicial (`index.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
 | **Realidade Aumentada (`ar.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
