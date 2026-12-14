@@ -1,0 +1,160 @@
+# =============================================================================
+#  CI — Integração Contínua
+# -----------------------------------------------------------------------------
+#  Roda automaticamente a cada Pull Request e a cada push na main.
+#
+#  O QUE É VERIFICADO
+#    1. nome-da-branch  → o nome da branch segue o padrão Conventional Branch
+#    2. sintaxe         → todo JS e JSON do projeto é válido
+#    3. contratos       → os acordos de docs/contratos.md continuam valendo
+#
+#  POR QUE ESSAS TRÊS
+#  São exatamente os erros que NÃO aparecem no console do navegador. Um id de
+#  HUD trocado, um caminho de script errado ou uma chave de peça renomeada
+#  fazem a tela abrir em branco, sem mensagem nenhuma — e com cinco pessoas
+#  trabalhando em paralelo, cada uma acha que o bug é do outro. O CI aponta o
+#  arquivo e a linha antes do merge.
+#
+#  Não há dependências a instalar: só o Node, que já vem no runner.
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Permissão mínima necessária: o workflow só lê o código.
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela a execução anterior, em vez de enfileirar.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ===========================================================================
+  #  1. Padrão do nome da branch (Conventional Branch)
+  # ===========================================================================
+  nome-da-branch:
+    name: Padrão do nome da branch
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Conferir o nome contra o padrão
+        # O nome da branch entra por variável de ambiente, e não interpolado
+        # direto no script. Nome de branch é texto que vem de fora: interpolar
+        # em shell abriria brecha para injeção de comando.
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -eu
+
+          TIPOS='feat|feature|fix|bugfix|hotfix|release|chore|docs|test|refactor|perf|style'
+          PADRAO="^(${TIPOS})/[a-zA-Z0-9][a-zA-Z0-9._/-]*$"
+
+          echo "Branch analisada: $BRANCH"
+          echo
+
+          if printf '%s' "$BRANCH" | grep -Eq "$PADRAO"; then
+            echo "✅ Nome válido."
+            exit 0
+          fi
+
+          echo "❌ O nome da branch não segue o padrão do projeto."
+          echo
+          echo "Formato esperado:  <tipo>/<descricao>"
+          echo
+          echo "Tipos aceitos:"
+          echo "  feat, feature  nova funcionalidade"
+          echo "  fix, bugfix    correção de bug"
+          echo "  hotfix         correção urgente"
+          echo "  release        branch de lançamento"
+          echo "  chore          tarefas sem relação com o código"
+          echo "  docs           documentação"
+          echo "  test           testes"
+          echo "  refactor       reestruturação sem mudar comportamento"
+          echo "  perf           melhoria de performance"
+          echo "  style          formatação"
+          echo
+          echo "Exemplos válidos:"
+          echo "  feat/interface-hud-monitoramento"
+          echo "  fix/marcador-nao-detectado"
+          echo "  docs/readme-e-relatorio"
+          echo
+          echo "Para renomear a branch atual:"
+          echo "  git branch -m <novo-nome>"
+          echo "  git push origin -u <novo-nome>"
+          echo "  git push origin --delete $BRANCH"
+          exit 1
+
+  # ===========================================================================
+  #  2. Sintaxe dos arquivos
+  # ===========================================================================
+  sintaxe:
+    name: Sintaxe e caminhos
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JavaScript sem erro de sintaxe
+        run: |
+          set -eu
+          falhou=0
+          for arquivo in $(find js api -type f -name '*.js' 2>/dev/null | sort); do
+            if node --check "$arquivo" 2>/dev/null; then
+              echo "  ✅ $arquivo"
+            else
+              echo "  ❌ $arquivo"
+              node --check "$arquivo" || true
+              falhou=1
+            fi
+          done
+          exit $falhou
+
+      - name: JSON válido
+        run: |
+          set -eu
+          falhou=0
+          for arquivo in $(find . -type f -name '*.json' -not -path './.git/*' | sort); do
+            if node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$arquivo"; then
+              echo "  ✅ $arquivo"
+            else
+              echo "  ❌ $arquivo"
+              falhou=1
+            fi
+          done
+          exit $falhou
+
+      - name: Arquivos referenciados pelo HTML existem
+        run: node .github/scripts/verificar-caminhos.mjs
+
+  # ===========================================================================
+  #  3. Contratos entre os módulos
+  # ===========================================================================
+  contratos:
+    name: Contratos entre módulos
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Conferir os contratos de docs/contratos.md
+        run: node .github/scripts/verificar-contratos.mjs
