@@ -39,7 +39,120 @@
 
 <body class="tela-home">
 
-  <!-- TODO (Bruno): escrever o conteúdo a partir daqui. -->
+  <header class="hero">
+    <div class="container">
+      <p class="selo status-normal">Turma MA77 · Protótipo WebAR</p>
+      <h1>Gêmeo Digital em Realidade Aumentada</h1>
+      <p class="hero-subtitulo">
+        Visualização interativa e monitoramento de telemetria de um motor de indução
+        trifásico industrial diretamente no navegador, sem instalar aplicativos.
+      </p>
+      <div class="hero-acoes">
+        <a class="bt bt-primario" href="ar.html">Abrir em AR</a>
+        <a class="bt" href="visualizador.html">Abrir no modo 3D</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="secao" id="objetivo">
+      <h2>Objetivo</h2>
+      <p>
+        Este protótipo demonstra como um <strong>Gêmeo Digital</strong> em Realidade
+        Aumentada (WebAR) apoia a inspeção e a manutenção industrial. Ao apontar a
+        câmera para um marcador físico, o técnico visualiza o motor 3D em escala,
+        acompanha sensores simulados em tempo real e consulta a ficha técnica e os
+        riscos de cada componente.
+      </p>
+      <div class="aviso aviso-atencao">
+        <strong>Atenção:</strong> o modo de Realidade Aumentada exige acesso à câmera
+        e funciona apenas em conexões seguras (<code>https://</code> ou
+        <code>localhost</code>). Caso o computador não tenha câmera, utilize o
+        <a href="visualizador.html">modo 3D</a> como alternativa completa.
+      </div>
+    </section>
+
+    <section class="secao" id="como-funciona">
+      <h2>Como funciona</h2>
+      <ol class="passo-a-passo">
+        <li>
+          <strong>Captura da câmera:</strong> o navegador solicita permissão e
+          transmite o vídeo ao vivo para a cena WebAR.
+        </li>
+        <li>
+          <strong>Rastreamento do marcador:</strong> a biblioteca AR.js identifica o
+          marcador Hiro na imagem e calcula sua posição e orientação no espaço.
+        </li>
+        <li>
+          <strong>Renderização do modelo:</strong> o A-Frame posiciona o motor
+          trifásico de 10 peças sobre o marcador, com rotação proporcional ao RPM e
+          vista explodida.
+        </li>
+        <li>
+          <strong>Telemetria em tempo real:</strong> o módulo de sensores simula
+          temperatura, vibração, corrente, tensão, rotação e fator de potência,
+          atualizando cards, gráficos e alarmes.
+        </li>
+        <li>
+          <strong>Interação com componentes:</strong> ao tocar em uma peça do motor
+          (ou selecioná-la na lista do modo 3D), a interface exibe sua ficha técnica
+          e alertas de segurança.
+        </li>
+      </ol>
+    </section>
+
+    <section class="secao" id="como-usar">
+      <h2>Como usar</h2>
+      <ol class="passo-a-passo">
+        <li>
+          Imprima o marcador Hiro abaixo em <strong>papel branco</strong>, com pelo
+          menos <strong>8 cm de lado</strong> e mantendo a borda preta íntegra.
+        </li>
+        <li>
+          Acesse esta página por <code>https://</code> (GitHub Pages) no celular ou
+          computador com câmera e clique em <strong>Abrir em AR</strong>.
+        </li>
+        <li>
+          Autorize o uso da câmera e aponte para o marcador bem iluminado, evitando
+          reflexos.
+        </li>
+        <li>
+          Sem câmera? Abra o <a href="visualizador.html">modo 3D</a> e use o mouse
+          ou toque para girar, aproximar e inspecionar as peças.
+        </li>
+      </ol>
+
+      <figure class="marcador cartao">
+        <img src="assets/marcador-hiro.png" alt="Marcador Hiro para impressão em Realidade Aumentada">
+        <figcaption class="texto-fraco">
+          Marcador Hiro oficial — imprima em fundo branco, tamanho mínimo de
+          8 × 8 cm, sem cortar ou dobrar a borda preta.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="secao" id="tecnologias">
+      <h2>Tecnologias utilizadas</h2>
+      <ul class="lista-tecnologias grade grade-2">
+        <li class="cartao"><strong>HTML5 &amp; CSS3</strong><br><span class="texto-fraco">Estrutura semântica, variáveis de tema e layout responsivo</span></li>
+        <li class="cartao"><strong>JavaScript</strong><br><span class="texto-fraco">Simulação de telemetria, câmera orbital e HUD reativo</span></li>
+        <li class="cartao"><strong>A-Frame 1.5</strong><br><span class="texto-fraco">Renderização WebGL/3D declarativa e por componentes</span></li>
+        <li class="cartao"><strong>AR.js 3.4</strong><br><span class="texto-fraco">Rastreamento de marcador Hiro direto no navegador</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-conteudo">
+      <p class="texto-fraco">
+        Realidade Virtual aplicada à Simulação Industrial · Turma MA77
+      </p>
+      <nav class="rodape-links" aria-label="Links do projeto">
+        <a href="sobre.html">Equipe e referências normativas</a>
+        <a href="https://github.com/brianfachini-sesisenai/WebAR" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
+      </nav>
+    </div>
+  </footer>
 
 </body>
 </html>
