@@ -5,7 +5,7 @@
  *
  *  OBJETIVO
  *  Componente A-Frame que faz a câmera girar em torno do motor: arrastar gira,
- *  roda do mouse aproxima, pinça de dois dedos aproxima no celular.
+ *  roda do mouse aproxima, pinça de dois dedos aproxima no tablet.
  *
  *  POR QUE ESCREVER À MÃO EM VEZ DE USAR BIBLIOTECA
  *  O A-Frame não traz controle orbital nativo, e um componente de terceiros

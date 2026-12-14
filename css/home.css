@@ -12,10 +12,13 @@
  *    [ ] .bt / .bt-primario — botões de "Abrir em AR" e "Abrir no modo 3D"
  *    [ ] .secao — espaçamento e hierarquia das seções de conteúdo
  *    [ ] Listas numeradas do passo a passo, legíveis e bem espaçadas
- *    [ ] .marcador — destaque para a imagem do marcador que será impresso
+ *    [ ] .marcador — destaque para a imagem do marcador, que será aberta na
+ *        tela de outro aparelho (não há impressora). Dê bastante contraste e
+ *        um fundo branco generoso em volta: é assim que o AR.js detecta melhor.
  *    [ ] .rodape
  *    [ ] Largura máxima de leitura (algo entre 70 e 80 caracteres por linha)
- *    [ ] Responsivo: testar em 360 px de largura
+ *    [ ] Responsivo: o alvo é o TABLET EM PAISAGEM (~1024 px), que é o aparelho
+ *        da apresentação. Deixe bom nele primeiro; depois confira em 360 px.
  *
  *  ⚠️ Use as variáveis de css/base.css. Nada de cor em hexadecimal aqui.
  * ========================================================================== */

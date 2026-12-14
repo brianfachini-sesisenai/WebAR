@@ -23,10 +23,19 @@
  *    [ ] .bt — botões, incluindo o estado .ativo
  *    [ ] Legibilidade sobre o vídeo da câmera: fundo semitransparente com
  *        backdrop-filter: blur() resolve bem
- *    [ ] Responsivo: no celular em pé, os cards devem rolar na horizontal e o
- *        painel de ficha ocupar a tela toda
+ *    [ ] ⚠️ PROJETE PARA TABLET EM PAISAGEM (~1024 px ou mais) — é o aparelho
+ *        que será usado na apresentação. Com essa tela, o HUD inteiro cabe de
+ *        uma vez: cards, painel de ficha e log convivem sem rolagem e sem
+ *        esconder informação atrás de menu.
+ *    [ ] Alvos de toque com no mínimo 44 px: a interação é por dedo, não mouse
+ *    [ ] Degradar para telas menores depois que o tablet estiver bom: no
+ *        celular em pé, os cards rolam na horizontal e a ficha ocupa a tela
  *
  *  ⚠️ Não escreva cor em hexadecimal. Use as variáveis de css/base.css.
+ *
+ *  ⚠️ Todo o HUD vive dentro de #hud, que na tela de AR vira o DOM overlay da
+ *     sessão imersiva. Estilize a partir dele (#hud .card-sensor { … }) e não
+ *     posicione nada em relação ao <body>. Ver docs/contratos.md, seção 6.
  *     A classe status-* que o seu JS aplica no card já define --cor-status com
  *     a cor certa, então basta usar var(--cor-status) na borda e no texto.
  * ========================================================================== */

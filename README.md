@@ -29,8 +29,10 @@ Virtual aplicada à Simulação Industrial* — Turma MA77.
 - [ ] **Título e objetivo do projeto** — o que é e qual problema industrial resolve
 - [ ] **Funcionamento passo a passo** — captura da câmera → rastreamento do
       marcador → renderização do modelo → telemetria → interação
-- [ ] **Instruções de uso** — como imprimir o marcador e abrir a aplicação,
+- [ ] **Instruções de uso** — como abrir a aplicação no tablet e iniciar a AR,
       incluindo o aviso de que a AR exige `https://`
+- [ ] **Dispositivo recomendado** — a demonstração foi projetada para tablet
+      Android em paisagem (ver `docs/divisao-de-tarefas.md`, seção 8)
 - [ ] **Tecnologias utilizadas** — HTML5, CSS3, JavaScript, A-Frame 1.5, AR.js 3.4
 - [ ] **Estrutura de arquivos** — o que cada arquivo faz
 - [ ] **Divisão de tarefas** — quem fez o quê (consolidar os `docs/parte-*.md`)

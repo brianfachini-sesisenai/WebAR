@@ -36,7 +36,9 @@
  *          .status-normal · .status-atencao · .status-critico · .status-parado
  *    [ ] Escala tipográfica (títulos, pesos, line-height)
  *    [ ] Componentes reutilizáveis: .botao, .cartao, .selo, .aviso
- *    [ ] Grid e breakpoints responsivos (celular / tablet / desktop)
+ *    [ ] Grid e breakpoints responsivos — comece pelo TABLET EM PAISAGEM
+ *        (~1024 px), que é o aparelho da apresentação, e só depois ajuste
+ *        celular e desktop
  *    [ ] Conferir contraste acessível (mínimo AA) nas cores de alarme
  *    [ ] Criar assets/favicon.svg
  *

@@ -8,10 +8,11 @@
      Mostrar o mesmo motor 3D e o mesmo HUD da tela de AR, mas navegando com a
      câmera orbital em vez da câmera do aparelho.
 
-     ⚠️ ESTA TELA NÃO É OPCIONAL. É o plano B obrigatório: se na hora da
-        avaliação o computador não tiver câmera, ou o marcador não estiver
-        impresso, é ela que demonstra o projeto inteiro. Tem que funcionar em
-        qualquer navegador.
+     ⚠️ ESTA TELA NÃO É OPCIONAL. Com os tablets garantidos, a AR virou o
+        caminho principal da demonstração, mas esta tela segue cumprindo três
+        papéis: é o modo de inspeção sem marcador, é o ambiente onde os outros
+        integrantes testam o trabalho deles sem câmera, e é a rede de segurança
+        se a câmera falhar na hora. Tem que funcionar em qualquer navegador.
 
      TAREFAS
        [ ] Montar a <a-scene> SEM o AR.js (esta tela não usa câmera)
@@ -29,8 +30,11 @@
            Monte a lista dentro do evento 'motor:pronto'.
        [ ] Indicar na lista qual peça está selecionada
        [ ] Botão de resetar a câmera
-       [ ] Criar os mesmos contêineres de HUD da ar.html (ids na tabela abaixo)
-       [ ] Testar o arrasto e a pinça no celular
+       [ ] Criar os mesmos contêineres de HUD da ar.html (ids na tabela abaixo),
+           TODOS dentro de um único <div id="hud"> — mesma estrutura das duas
+           telas, para o interface.js não precisar saber onde está rodando.
+           Ver docs/contratos.md, seção 6.
+       [ ] Testar o arrasto e a pinça no tablet (toque em tela grande) e no desktop
 
      IDS QUE O HUD PRECISA TER  (contrato com o interface.js do Augusto)
        #selo-status · #painel-sensores · #painel-ficha · #bt-fechar-ficha

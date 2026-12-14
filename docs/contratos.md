@@ -220,10 +220,33 @@ Contrato entre quem escreve o HTML (Brian em `ar.html`, Adriel em
 O JS procura os elementos por **id**: se o id não existir, aquela parte do HUD
 simplesmente não aparece — e sem erro no console, o que é pior para depurar.
 
+### ⚠️ Antes da tabela: tudo dentro de `#hud`
+
+Na tela de AR sem marcador, a sessão roda em **tela cheia imersiva** e o HTML só
+aparece por cima da câmera se for declarado como **DOM overlay** — e o overlay
+aceita **um único elemento**.
+
+Por isso existe a regra: **todo o HUD fica dentro de um `<div id="hud">`.**
+
+```html
+<div id="hud">
+  <header class="hud-topo"> … #selo-status … </header>
+  <section id="painel-sensores"></section>
+  <aside   id="painel-ficha"></aside>
+  <section id="log-eventos"></section>
+  <nav class="barra-comandos"> … os botões … </nav>
+</div>
+```
+
+Vale para `ar.html` e para `visualizador.html`, para as duas telas ficarem
+iguais e o `interface.js` não precisar saber em qual delas está rodando.
+Elemento de HUD solto fora de `#hud` simplesmente não aparece durante a AR.
+
 ### Comuns às duas telas
 
 | Id | O que é | Quem preenche |
 |---|---|---|
+| `hud` | Contêiner único de todo o HUD | — |
 | `selo-status` | Selo de status geral do ativo | Augusto (texto e classe) |
 | `painel-sensores` | Contêiner dos 6 cards de sensor | Augusto (monta os cards) |
 | `painel-ficha` | Painel lateral da ficha técnica | Augusto (monta o conteúdo) |

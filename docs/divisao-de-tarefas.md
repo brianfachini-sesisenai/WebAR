@@ -50,8 +50,11 @@ publicar o projeto na Vercel.
 | `js/orbita.js` | Controle de câmera orbital (arrastar, roda do mouse, pinça) |
 | `visualizador.html` | Tela 3D sem câmera, com a lista lateral de componentes |
 
-> Esta parte é o **plano B obrigatório** da apresentação: se o computador da
-> avaliação não tiver câmera, é ela que demonstra o projeto.
+> Com os tablets garantidos, esta tela deixa de ser o plano B e passa a ser o
+> **modo de inspeção sem marcador**: serve para examinar o motor de perto no
+> notebook, é o ambiente onde os outros quatro testam o trabalho deles sem
+> precisar de câmera e marcador, e continua sendo a rede de segurança se a
+> câmera falhar na hora. Segue obrigatória.
 
 ### André Matteussi — Conteúdo técnico
 
@@ -106,7 +109,7 @@ Um commit gigante no fim não demonstra participação.
 | 0 | Brian | Commit inicial: esqueleto, contratos e documentação de apoio |
 | 1 | Bruno | `css/base.css` — só o bloco `:root`, direto na `main` |
 | 2 | **os 5 em paralelo** | Cada um na sua branch |
-| 3 | Brian | Merge dos PRs, teste no celular, deploy na Vercel |
+| 3 | Brian | Merge dos PRs, **teste no tablet da apresentação**, deploy na Vercel |
 | 3b | Brian | API: implementar `/api`, publicar e apontar o `conectarFonteExterna` |
 | 4 | Bruno + todos | Capturas, README final |
 | 5 | **todos** | Postar os 2 links na plataforma — **individualmente** |
@@ -137,3 +140,74 @@ Um commit gigante no fim não demonstra participação.
    `index.html` direto do disco. Teste sempre pelo link publicado.
 3. **Todos precisam postar a entrega individualmente** na plataforma, com os
    dois links: o do repositório e o do site publicado.
+
+---
+
+## 7. Dispositivo alvo: tablet
+
+A equipe conseguiu **tablets Android** para a apresentação. Isso faz do tablet
+o dispositivo de referência do projeto — não o celular, nem o notebook.
+
+**Restrição importante: não há impressora disponível.** A solução não pode
+depender de marcador impresso em papel. Isso muda a abordagem da AR, não a
+arquitetura: ver a seção 8.
+
+**O que isso muda na prática:**
+
+| Área | Antes | Agora |
+|---|---|---|
+| Layout | celular em pé, 360 px | **tablet em paisagem**, ~1024 px ou mais |
+| AR | um dos caminhos | **o caminho principal da demonstração** |
+| Modo 3D | plano B se não houver câmera | inspeção sem marcador, e rede de segurança |
+| Interação | mouse e toque | **toque em tela grande** |
+
+**Consequências que valem atenção:**
+
+1. **Projetem para tela grande, não para celular.** No tablet em paisagem o HUD
+   inteiro cabe na tela ao mesmo tempo: cards, painel de ficha e log podem
+   conviver sem rolagem. Nada de esconder informação atrás de menu.
+2. **A interação é por toque**, em tela grande. Alvos de no mínimo 44 px.
+3. **Testem com o tablet que será usado na apresentação**, não com outro
+   parecido. Câmera, resolução e suporte a AR variam entre modelos.
+
+---
+
+## 8. Como a AR funciona sem marcador impresso
+
+### ✅ Decisão: AR.js com o marcador exibido em outra tela
+
+Abre-se o `assets/marcador-hiro.png` na tela de um celular ou notebook, apoiado
+na mesa, e o tablet aponta para ela. Zero papel.
+
+**Por que essa e não a outra.** Existe uma alternativa sem marcador nenhum
+(WebXR), mas ela depende de o tablet ter suporte a ARCore — e não foi possível
+verificar isso antes da entrega. Num tablet incompatível, a demonstração
+simplesmente não aconteceria. O caminho do marcador funciona em **qualquer**
+Android com câmera. Com prazo curto e sem como testar, escolhe-se o que não
+pode falhar.
+
+**Cuidado prático:** baixe o brilho do aparelho que exibe o marcador. Tela
+muito clara ou com reflexo atrapalha a detecção — é o equivalente ao papel
+brilhante.
+
+### Upgrade opcional, depois da entrega fechada
+
+AR sem marcador, com o componente `ar-hit-test` do A-Frame: o aparelho detecta
+a mesa e o motor é posicionado com um toque. Funciona com o nosso motor gerado
+por código, sem precisar de `.glb`. Exige ARCore. A detecção em tempo de
+execução é uma linha:
+
+```js
+navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')
+```
+
+### ⚠️ Por que o HUD continua dentro de `#hud`
+
+No AR.js essa regra não é obrigatória — o HUD é HTML comum sobre o vídeo. Mas
+mantivemos: **todo o HUD fica dentro de um `<div id="hud">`**, nas duas telas.
+
+O motivo é o upgrade acima. A sessão WebXR roda em tela cheia imersiva, e lá o
+HTML só aparece se for declarado como DOM overlay — que aceita um único
+elemento. Seguir a regra agora não custa nada e deixa esse caminho aberto;
+descobrir depois obrigaria a remontar o HUD inteiro. Está na seção 6 do
+`contratos.md` e vale para o Augusto, o Brian e o Adriel.
