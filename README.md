@@ -1,7 +1,7 @@
 # Gêmeo Digital em Realidade Aumentada — Motor Industrial
 
 > [!NOTE]
-> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests e a publicação na Vercel, basta preencher o link do site publicado, inserir as imagens em `docs/capturas/` e incorporar os resumos individuais restantes de `docs/parte-*.md`.
+> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests, basta inserir as imagens em `docs/capturas/` e incorporar os resumos individuais restantes de `docs/parte-*.md`.
 
 Protótipo **WebAR** de visualização e monitoramento de um motor de indução trifásico industrial, desenvolvido na Unidade Curricular de **Realidade Virtual aplicada à Simulação Industrial** — **Turma MA77**.
 
@@ -12,8 +12,11 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 | Item | Endereço |
 |---|---|
 | **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
-| **Aplicação (Vercel)** | _(preencher após publicação)_ |
-| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+| **Aplicação (Vercel)** | https://webar-tawny.vercel.app/ |
+| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+
+> A aplicação é publicada no **Vercel**, e não no GitHub Pages, porque o Pages
+> serve apenas arquivos estáticos e não executa a API de telemetria em `/api`.
 
 ---
 
@@ -53,9 +56,13 @@ flowchart LR
 > [!IMPORTANT]
 > A Realidade Aumentada no navegador exige contexto seguro (**`https://`** ou **`localhost`**). Nunca teste o modo AR abrindo `index.html` diretamente do disco (`file://`).
 
-1. **Prepare o marcador:** abra [`assets/marcador-hiro.png`](assets/marcador-hiro.png) na tela de outro aparelho (celular ou notebook) apoiado na mesa e **reduza o brilho** para evitar reflexos.
-2. **Abra o site publicado** na Vercel pelo **tablet em paisagem**.
-3. **Escolha o modo:** clique em **Abrir em AR**, autorize a câmera e aponte para o marcador a cerca de 30 cm; se estiver sem câmera ou marcador, clique em **Abrir no modo 3D**.
+1. **Prepare o marcador:** abra [`assets/marcador-hiro.png`](assets/marcador-hiro.png) na tela de **outro aparelho** (celular ou notebook) e apoie na mesa.
+2. **Baixe o brilho** desse aparelho — reflexo e excesso de luz atrapalham a detecção.
+3. **Abra o site publicado** no tablet em paisagem, pelo link da Vercel (`https://webar-tawny.vercel.app/`).
+4. **Clique em Abrir em AR**, autorize a câmera e aponte para o marcador, a uns 30 cm.
+5. **Toque nas peças** do motor para ver as informações técnicas.
+
+> Sem câmera disponível? Use **Abrir no modo 3D**, que não precisa de câmera nem de marcador.
 
 | Requisito do marcador Hiro | Especificação |
 |---|---|
