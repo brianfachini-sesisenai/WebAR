@@ -46,6 +46,10 @@ const Telemetria = (function () {
   const TAM_HISTORICO = 60;    // amostras guardadas (≈ 30 s de janela)
   const TEMP_AMBIENTE = 28;    // °C — temperatura da casa de bombas
 
+  /* Janela, em segundos, durante a qual nenhum alarme é gerado após a
+   * partida. Equivale ao bloqueio de partida de um relé de proteção. */
+  const BLOQUEIO_PARTIDA_S = 7;
+
   /* === Definição dos canais de medição =================================
    * alvo    → valor de regime com o motor sadio em carga nominal
    * repouso → valor com o motor desligado
@@ -148,8 +152,23 @@ const Telemetria = (function () {
     return alvo;
   }
 
-  /** Classifica uma leitura em 'normal' | 'atencao' | 'critico'. */
+  /* ---------------------------------------------------------------------
+   * Classifica uma leitura em 'normal' | 'atencao' | 'critico'.
+   *
+   * Durante a partida nenhum alarme é gerado. A corrente de partida de um
+   * motor de indução chega a 7,8 vezes a nominal, o que ultrapassa de longe
+   * o limiar de desarme — e é comportamento esperado, não anomalia. Relés de
+   * proteção reais bloqueiam o alarme justamente nessa janela.
+   *
+   * A janela de bloqueio cobre a aceleração inteira MAIS a margem de decaimento
+   * da corrente: não basta liberar quando o rotor atinge a rotação nominal,
+   * porque a corrente ainda leva alguns segundos para assentar no valor de
+   * regime. Sem essa margem, o alarme falso aparecia logo depois da partida.
+   * ------------------------------------------------------------------- */
   function classificar(chave, valor) {
+    if (estadoMotor === 'partindo') return 'normal';
+    if (estadoMotor === 'operando' && tempoLigado < BLOQUEIO_PARTIDA_S) return 'normal';
+
     const c = CANAIS[chave];
     if (valor >= c.trip)   return 'critico';
     if (valor >= c.alarme) return 'atencao';
