@@ -12,12 +12,13 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 | Item | Endereço |
 |---|---|
 | **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
-| **Aplicação (Vercel)** | _(preencher após publicação)_ |
+| **Aplicação publicada** | https://webar-tawny.vercel.app |
 | **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
 
-> ⚠️ **O link da aplicação ainda precisa ser preenchido.** O projeto não foi
-> publicado na Vercel até agora — assim que o deploy sair, substitua o texto
-> acima pela URL. Os dois primeiros links são obrigatórios na entrega.
+**Acesso rápido:**
+[Realidade Aumentada](https://webar-tawny.vercel.app/ar.html) ·
+[Modo 3D](https://webar-tawny.vercel.app/visualizador.html) ·
+[Equipe e referências](https://webar-tawny.vercel.app/sobre.html)
 
 ---
 
