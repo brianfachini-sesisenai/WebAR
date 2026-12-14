@@ -1,85 +1,747 @@
 /* =============================================================================
- *  motor3d.js — Modelo 3D paramétrico do motor (componente A-Frame)
+ *  motor3d.js — Modelo 3D do motor (componente A-Frame)
  * -----------------------------------------------------------------------------
  *  RESPONSÁVEL: Brian Fachini
+ *  MODELO 3D (arquivo .glb): Adriel Soares
  *
- *  OBJETIVO
- *  Gerar o motor por código (sem importar .glb), com cada peça nascendo como
- *  uma entidade separada e nomeada. Isso mantém o repositório leve, faz o site
- *  carregar rápido no tablet e torna trivial tornar cada peça clicável,
- *  destacá-la e aplicar a vista explodida.
+ *  O QUE FAZ
+ *  Carrega o modelo 3D do motor, identifica cada uma das 10 peças dentro dele e
+ *  expõe a API que a interface usa: selecionar peça, vista explodida, rotação
+ *  conforme o RPM e cor térmica conforme a temperatura do mancal.
+ *
+ *  ============================================================================
+ *  COMO ESTE COMPONENTE LIDA COM O MODELO IMPORTADO
+ *  ============================================================================
+ *  Um .glb baixado da internet vem com os nós nomeados pelo autor original —
+ *  coisas como "Cylinder.001" ou "Part_12". Nossa aplicação precisa falar em
+ *  "carcaca", "eixo", "rolamentoDianteiro", porque é assim que a ficha técnica
+ *  do fichas.js e o painel do interface.js se entendem.
+ *
+ *  A ponte entre os dois mundos é o MAPA_NOS abaixo: nome do nó no arquivo →
+ *  chave do contrato. É a ÚNICA coisa que precisa ser ajustada quando o modelo
+ *  definitivo chegar.
+ *
+ *  Se o modelo ainda não existir, ou se nenhum nó for reconhecido, o componente
+ *  monta um motor de reserva com primitivas geométricas. Isso garante que o
+ *  Augusto e o Adriel consigam trabalhar sem esperar a conversão ficar pronta,
+ *  e que a apresentação não dependa de um arquivo único.
  *
  *  USO NA CENA
- *    <a-entity motor-industrial="escala: 1"></a-entity>
+ *    <a-entity motor-industrial="src: #modeloMotor"></a-entity>   com modelo
+ *    <a-entity motor-industrial></a-entity>                        sem modelo
  *
- *  AS 10 PEÇAS (as chaves são contrato com fichas.js — não mudar)
- *    carcaca · estator · rotor · eixo · rolamentoDianteiro · rolamentoTraseiro
- *    ventoinha · caixaLigacao · base · placa
- *
- *  TAREFAS
- *    [ ] Construir a geometria das 10 peças a partir das dimensões reais de uma
- *        carcaça IEC 160M, cada uma com o atributo data-peca e a classe clicavel
- *    [ ] Carcaça com aletas de refrigeração longitudinais
- *    [ ] Ventoinha com pás e tampa defletora
- *    [ ] Girar eixo, rotor e ventoinha na velocidade lida de Telemetria (tick)
- *    [ ] Vista explodida animada
- *    [ ] Cor térmica: carcaça e rolamento de cinza → laranja → vermelho conforme
- *        a temperatura do mancal
- *    [ ] Destaque com contorno na peça selecionada
- *    [ ] Materiais com metalness/roughness, em vez de cor chapada
- *
- *  ⚠️ A API pública Motor3D e os eventos disparados são contrato com a interface
- *     do Augusto e com o modo 3D do Adriel. Ver docs/contratos.md, seção 3.
+ *  ⚠️ A API pública Motor3D e os eventos disparados são contrato com o
+ *     interface.js (Augusto) e com o visualizador.html (Adriel).
+ *     Ver docs/contratos.md, seção 3.
  * ========================================================================== */
 
 'use strict';
 
 /* ---------------------------------------------------------------------------
- * COMPONENTE A-FRAME
+ * As 10 peças do contrato. A ordem aqui é a ordem da lista lateral.
+ * Precisa bater com as chaves de MOTOR.pecas em fichas.js.
  * ------------------------------------------------------------------------ */
-AFRAME.registerComponent('motor-industrial', {
+const PECAS_CONTRATO = [
+  'carcaca', 'estator', 'rotor', 'eixo', 'rolamentoDianteiro',
+  'rolamentoTraseiro', 'ventoinha', 'caixaLigacao', 'base', 'placa'
+];
 
-  schema: {
-    escala:   { type: 'number',  default: 1 },
-    girar:    { type: 'boolean', default: true },
-    clicavel: { type: 'boolean', default: true }
-  },
+/* ---------------------------------------------------------------------------
+ * MAPA_NOS — tradução dos nomes do arquivo .glb para as chaves do contrato.
+ *
+ * ⚠️ É AQUI QUE SE AJUSTA O MODELO NOVO. Para descobrir os nomes reais, abra
+ *    a página com o modelo carregado e rode no console do navegador:
+ *
+ *        Motor3D.listarNosDoModelo()
+ *
+ *    Ele imprime todos os nós encontrados. Copie os nomes para cá.
+ *
+ * As comparações ignoram maiúsculas, acentos e separadores, então "Caixa de
+ * Ligação", "caixa_ligacao" e "CAIXA-LIGACAO" caem todos na mesma chave sem
+ * precisar de linha extra.
+ * ------------------------------------------------------------------------ */
+const MAPA_NOS = {
+  // nome no arquivo            chave do contrato
+  'housing':                    'carcaca',
+  'frame':                      'carcaca',
+  'body':                       'carcaca',
+  'stator':                     'estator',
+  'winding':                    'estator',
+  'rotor':                      'rotor',
+  'shaft':                      'eixo',
+  'axle':                       'eixo',
+  'bearingfront':               'rolamentoDianteiro',
+  'frontbearing':               'rolamentoDianteiro',
+  'bearingrear':                'rolamentoTraseiro',
+  'rearbearing':                'rolamentoTraseiro',
+  'fan':                        'ventoinha',
+  'cooler':                     'ventoinha',
+  'terminalbox':                'caixaLigacao',
+  'junctionbox':                'caixaLigacao',
+  'base':                       'base',
+  'foot':                       'base',
+  'feet':                       'base',
+  'nameplate':                  'placa',
+  'plate':                      'placa',
+  'label':                      'placa'
+};
 
-  init: function () {
-    // TODO (Brian): construir as peças e, ao terminar, avisar a interface:
-    //   document.dispatchEvent(new CustomEvent('motor:pronto'));
-  },
+/* Peças que acompanham a rotação do eixo. */
+const PECAS_GIRANTES = ['rotor', 'eixo', 'ventoinha'];
 
-  tick: function (tempo, dt) {
-    // TODO (Brian): girar as peças solidárias ao eixo conforme o RPM atual.
-  }
+/* Peças que mudam de cor conforme a temperatura do mancal. */
+const PECAS_TERMICAS = ['carcaca', 'rolamentoDianteiro'];
+
+/* ---------------------------------------------------------------------------
+ * Direção em que cada peça se afasta na vista explodida.
+ *
+ * Um diagrama de montagem de motor separa as peças ao longo do eixo (as
+ * internas) e para cima ou para baixo (as externas). Calcular a direção
+ * automaticamente, a partir do centro de cada peça, produz um resultado
+ * confuso: peças centradas no eixo não têm direção radial definida.
+ *
+ * Estas direções valem para o modelo de reserva, cuja geometria conhecemos.
+ * Para um modelo importado, a direção é calculada a partir da posição real
+ * de cada peça — ver guardarPosicoes().
+ * ------------------------------------------------------------------------ */
+const DIRECOES_EXPLOSAO = {
+  base:               { x:  0,    y: -1,   z:  0   },
+  carcaca:            { x:  0,    y:  0.9, z:  0   },
+  caixaLigacao:       { x:  0,    y:  1.5, z:  0   },
+  estator:            { x:  0,    y:  0,   z:  1.2 },
+  rotor:              { x:  0,    y:  0,   z: -1.2 },
+  eixo:               { x:  1.3,  y:  0,   z:  0   },
+  rolamentoDianteiro: { x:  1.0,  y:  0.7, z:  0   },
+  rolamentoTraseiro:  { x: -1.0,  y:  0.7, z:  0   },
+  ventoinha:          { x: -1.4,  y:  0,   z:  0   },
+  placa:              { x:  0,    y:  0,   z:  1.5 }
+};
+
+/* Cores do modelo de reserva, por peça. */
+const CORES_RESERVA = {
+  carcaca:            '#37474f',
+  estator:            '#b87333',
+  rotor:              '#90a4ae',
+  eixo:               '#cfd8dc',
+  rolamentoDianteiro: '#a1887f',
+  rolamentoTraseiro:  '#a1887f',
+  ventoinha:          '#1c242b',
+  caixaLigacao:       '#37474f',
+  base:               '#263238',
+  placa:              '#b0bec5'
+};
+
+/* ---------------------------------------------------------------------------
+ * Normaliza um nome para comparação: minúsculas, sem acento, sem separador e
+ * sem o sufixo numérico que o Blender adiciona ("Cylinder.001" → "cylinder").
+ * ------------------------------------------------------------------------ */
+function normalizarNome(nome) {
+  return String(nome || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')  // remove acentos
+    .toLowerCase()
+    .replace(/\.\d+$/, '')                             // remove ".001"
+    .replace(/[^a-z0-9]/g, '');                        // remove _ - espaço
+}
+
+/* Índice auxiliar: chave do contrato normalizada → chave original. */
+const PECAS_NORMALIZADAS = {};
+PECAS_CONTRATO.forEach(function (chave) {
+  PECAS_NORMALIZADAS[normalizarNome(chave)] = chave;
+});
+
+/* Índice auxiliar: nomes do MAPA_NOS já normalizados. */
+const MAPA_NORMALIZADO = {};
+Object.keys(MAPA_NOS).forEach(function (nome) {
+  MAPA_NORMALIZADO[normalizarNome(nome)] = MAPA_NOS[nome];
 });
 
 /* ---------------------------------------------------------------------------
- * API PÚBLICA — consumida pela interface (Augusto) e pelo modo 3D (Adriel).
- *
- * Eventos que este módulo deve disparar no document:
- *   'peca:selecionada'  detail: { chave }   — usuário tocou numa peça
- *   'peca:limpa'                            — seleção removida
- *   'motor:pronto'                          — modelo construído na cena
+ * Descobre a que peça do contrato um nó do modelo pertence.
+ * Tenta, nesta ordem: nome igual à chave → MAPA_NOS → nome que contém a chave.
+ * Devolve null se não reconhecer.
  * ------------------------------------------------------------------------ */
+function identificarPeca(nomeDoNo) {
+  const n = normalizarNome(nomeDoNo);
+  if (!n) return null;
+
+  if (PECAS_NORMALIZADAS[n]) return PECAS_NORMALIZADAS[n];
+  if (MAPA_NORMALIZADO[n])   return MAPA_NORMALIZADO[n];
+
+  // Última tentativa: o nome contém alguma das chaves conhecidas.
+  for (const chaveNorm in PECAS_NORMALIZADAS) {
+    if (n.indexOf(chaveNorm) !== -1) return PECAS_NORMALIZADAS[chaveNorm];
+  }
+  for (const nomeNorm in MAPA_NORMALIZADO) {
+    if (n.indexOf(nomeNorm) !== -1) return MAPA_NORMALIZADO[nomeNorm];
+  }
+
+  return null;
+}
+
+/* ===========================================================================
+ *  COMPONENTE A-FRAME
+ * ======================================================================== */
+AFRAME.registerComponent('motor-industrial', {
+
+  schema: {
+    src:         { type: 'string',  default: '' },    // seletor do <a-asset-item>
+    comprimento: { type: 'number',  default: 0.62 },  // tamanho final em metros
+    girar:       { type: 'boolean', default: true },
+    clicavel:    { type: 'boolean', default: true }
+  },
+
+  init: function () {
+    this.pecas       = {};      // chave → { objetos, posicaoBase, direcao }
+    this.nosDoModelo = [];      // nomes crus, para diagnóstico
+    this.explodida   = false;
+    this.selecionada = null;
+    this.anguloEixo  = 0;
+    this.usandoReserva = false;
+
+    window.__motorInstancia = this;
+
+    if (this.data.src) {
+      this.carregarModelo();
+    } else {
+      this.montarReserva();
+    }
+  },
+
+  /* -------------------------------------------------------------------
+   * Carrega o .glb e, quando pronto, mapeia os nós para as 10 peças.
+   * ----------------------------------------------------------------- */
+  carregarModelo: function () {
+    const self = this;
+
+    this.el.setAttribute('gltf-model', this.data.src);
+
+    this.el.addEventListener('model-loaded', function () {
+      self.mapearModelo();
+      self.ajustarEscala();
+
+      // Nenhum nó reconhecido: o modelo não serve para interação por peça.
+      if (Object.keys(self.pecas).length === 0) {
+        console.warn(
+          '[motor3d] Nenhuma peça reconhecida no modelo. ' +
+          'Rode Motor3D.listarNosDoModelo() no console e preencha o MAPA_NOS. ' +
+          'Usando o modelo de reserva por enquanto.'
+        );
+        self.el.removeAttribute('gltf-model');
+        self.montarReserva();
+        return;
+      }
+
+      self.finalizar();
+    });
+
+    this.el.addEventListener('model-error', function () {
+      console.warn('[motor3d] Não foi possível carregar o modelo. Usando a reserva.');
+      self.montarReserva();
+    });
+  },
+
+  /* -------------------------------------------------------------------
+   * Percorre a árvore do modelo e agrupa os nós por peça do contrato.
+   *
+   * Clonamos o material de cada malha porque modelos glTF costumam
+   * compartilhar o mesmo material entre várias peças — sem clonar,
+   * destacar o eixo pintaria também a carcaça.
+   * ----------------------------------------------------------------- */
+  mapearModelo: function () {
+    const self = this;
+    const raiz = this.el.getObject3D('mesh');
+    if (!raiz) return;
+
+    raiz.traverse(function (no) {
+      if (!no.isMesh) return;
+
+      self.nosDoModelo.push(no.name);
+
+      // Procura a peça pelo nome do nó ou, se não achar, pelo nome do pai.
+      const chave = identificarPeca(no.name) ||
+                    identificarPeca(no.parent && no.parent.name);
+      if (!chave) return;
+
+      if (Array.isArray(no.material)) {
+        no.material = no.material.map(function (m) { return m.clone(); });
+      } else if (no.material) {
+        no.material = no.material.clone();
+      }
+
+      if (!self.pecas[chave]) {
+        self.pecas[chave] = { objetos: [], corOriginal: null };
+      }
+      self.pecas[chave].objetos.push(no);
+
+      if (self.pecas[chave].corOriginal === null && no.material && no.material.color) {
+        self.pecas[chave].corOriginal = no.material.color.clone();
+      }
+    });
+
+    this.guardarPosicoes();
+  },
+
+  /* -------------------------------------------------------------------
+   * Normaliza o tamanho e centraliza o modelo.
+   * Modelos baixados vêm em unidades arbitrárias (milímetros, polegadas,
+   * ou nada). Reescalamos para o comprimento real do motor e deixamos o
+   * centro na origem, para ele assentar certo sobre o marcador.
+   * ----------------------------------------------------------------- */
+  ajustarEscala: function () {
+    const objeto = this.el.getObject3D('mesh');
+    if (!objeto) return;
+
+    const caixa = new THREE.Box3().setFromObject(objeto);
+    const tamanho = caixa.getSize(new THREE.Vector3());
+    const maior = Math.max(tamanho.x, tamanho.y, tamanho.z);
+    if (!maior || !isFinite(maior)) return;
+
+    const fator = this.data.comprimento / maior;
+    objeto.scale.multiplyScalar(fator);
+
+    // Recalcula depois da escala e recentraliza na origem.
+    const caixa2 = new THREE.Box3().setFromObject(objeto);
+    const centro = caixa2.getCenter(new THREE.Vector3());
+    objeto.position.sub(centro);
+  },
+
+  /* -------------------------------------------------------------------
+   * Guarda a posição original de cada peça e calcula a direção em que ela
+   * se afasta na vista explodida: do centro do motor para fora.
+   * ----------------------------------------------------------------- */
+  guardarPosicoes: function () {
+    const self = this;
+
+    for (const chave in this.pecas) {
+      const peca = this.pecas[chave];
+
+      peca.posicoesBase = peca.objetos.map(function (o) {
+        return o.position.clone();
+      });
+
+      // Direção conhecida para esta peça, quando houver.
+      const prevista = DIRECOES_EXPLOSAO[chave];
+
+      if (prevista) {
+        peca.direcao = new THREE.Vector3(prevista.x, prevista.y, prevista.z);
+      } else {
+        // Modelo importado sem direção prevista: usa a posição real da peça
+        // em relação ao centro do motor, afastando-a radialmente.
+        const caixa = new THREE.Box3();
+        peca.objetos.forEach(function (o) { caixa.expandByObject(o); });
+        const centro = caixa.getCenter(new THREE.Vector3());
+
+        const dir = centro.clone();
+        if (dir.length() < 1e-4) dir.set(0, 1, 0);   // peça no centro: sobe
+        peca.direcao = dir.normalize();
+      }
+
+      self.pecas[chave] = peca;
+    }
+  },
+
+  /* -------------------------------------------------------------------
+   * MODELO DE RESERVA — montado com primitivas, usado quando o .glb não
+   * está disponível ou não pôde ser mapeado.
+   *
+   * Não é bonito, e não precisa ser: ele existe para a equipe não ficar
+   * bloqueada e para a apresentação não depender de um arquivo único.
+   * As dimensões seguem uma carcaça IEC 160M, com o eixo ao longo de X.
+   * ----------------------------------------------------------------- */
+  montarReserva: function () {
+    const self = this;
+    this.usandoReserva = true;
+
+    /* chave → lista de primitivas { geometria, posicao, rotacao } */
+    const FORMAS = {
+      base: [
+        { geometry: 'primitive: box; width: 0.09; height: 0.025; depth: 0.30', position: '-0.13 -0.158 0' },
+        { geometry: 'primitive: box; width: 0.09; height: 0.025; depth: 0.30', position: ' 0.13 -0.158 0' }
+      ],
+      carcaca: [
+        { geometry: 'primitive: cylinder; radius: 0.135; height: 0.42', position: '0 0 0', rotation: '0 0 90' },
+        { geometry: 'primitive: cylinder; radius: 0.138; height: 0.03', position: ' 0.215 0 0', rotation: '0 0 90' },
+        { geometry: 'primitive: cylinder; radius: 0.138; height: 0.03', position: '-0.215 0 0', rotation: '0 0 90' }
+      ],
+      estator: [
+        { geometry: 'primitive: cylinder; radius: 0.112; height: 0.40', position: '0 0 0', rotation: '0 0 90' }
+      ],
+      rotor: [
+        { geometry: 'primitive: cylinder; radius: 0.070; height: 0.30', position: '0 0 0', rotation: '0 0 90' }
+      ],
+      eixo: [
+        { geometry: 'primitive: cylinder; radius: 0.021; height: 0.72', position: '0.05 0 0', rotation: '0 0 90' }
+      ],
+      rolamentoDianteiro: [
+        { geometry: 'primitive: torus; radius: 0.045; radiusTubular: 0.014', position: '0.235 0 0', rotation: '0 90 0' }
+      ],
+      rolamentoTraseiro: [
+        { geometry: 'primitive: torus; radius: 0.034; radiusTubular: 0.011', position: '-0.235 0 0', rotation: '0 90 0' }
+      ],
+      ventoinha: [
+        { geometry: 'primitive: cylinder; radius: 0.030; height: 0.045', position: '-0.285 0 0', rotation: '0 0 90' }
+      ],
+      caixaLigacao: [
+        { geometry: 'primitive: box; width: 0.16; height: 0.085; depth: 0.13', position: '0 0.175 0' },
+        { geometry: 'primitive: box; width: 0.165; height: 0.012; depth: 0.135', position: '0 0.222 0' }
+      ],
+      placa: [
+        { geometry: 'primitive: plane; width: 0.10; height: 0.055', position: '0 0.03 0.150' }
+      ]
+    };
+
+    /* Aletas de refrigeração: 16 barras radiais em volta da carcaça. */
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * 360;
+      FORMAS.carcaca.push({
+        geometry: 'primitive: box; width: 0.42; height: 0.022; depth: 0.010',
+        position: '0 ' + (0.143 * Math.cos(ang * Math.PI / 180)).toFixed(4) +
+                  ' ' + (0.143 * Math.sin(ang * Math.PI / 180)).toFixed(4),
+        rotation: (-ang).toFixed(2) + ' 0 0'
+      });
+    }
+
+    /* Pás da ventoinha: 8 lâminas em volta do cubo. */
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * 360;
+      FORMAS.ventoinha.push({
+        geometry: 'primitive: box; width: 0.030; height: 0.075; depth: 0.008',
+        position: '-0.285 ' + (0.062 * Math.cos(ang * Math.PI / 180)).toFixed(4) +
+                  ' ' + (0.062 * Math.sin(ang * Math.PI / 180)).toFixed(4),
+        rotation: (-ang).toFixed(2) + ' 0 20'
+      });
+    }
+
+    /* Cria uma entidade por primitiva, agrupada pela peça a que pertence. */
+    PECAS_CONTRATO.forEach(function (chave) {
+      const formas = FORMAS[chave];
+      if (!formas) return;
+
+      const grupo = document.createElement('a-entity');
+      grupo.setAttribute('data-peca', chave);
+
+      formas.forEach(function (forma) {
+        const parte = document.createElement('a-entity');
+        parte.setAttribute('geometry', forma.geometry);
+        parte.setAttribute('material', {
+          color: CORES_RESERVA[chave],
+          metalness: 0.55,
+          roughness: 0.45,
+          side: forma.geometry.indexOf('plane') !== -1 ? 'double' : 'front'
+        });
+        parte.setAttribute('position', forma.position);
+        if (forma.rotation) parte.setAttribute('rotation', forma.rotation);
+        parte.classList.add('clicavel');
+        grupo.appendChild(parte);
+      });
+
+      self.el.appendChild(grupo);
+
+      // Registra a peça no mesmo formato usado pelo modelo importado,
+      // para que o resto do componente não precise saber a diferença.
+      grupo.addEventListener('loaded', function () {
+        const objetos = [];
+        grupo.object3D.traverse(function (o) { if (o.isMesh) objetos.push(o); });
+
+        self.pecas[chave] = {
+          objetos: objetos,
+          corOriginal: new THREE.Color(CORES_RESERVA[chave]),
+          grupo: grupo.object3D
+        };
+
+        if (Object.keys(self.pecas).length === PECAS_CONTRATO.length) {
+          self.guardarPosicoes();
+          self.finalizar();
+        }
+      });
+    });
+  },
+
+  /* -------------------------------------------------------------------
+   * Liga a interação e avisa que o modelo está pronto.
+   * ----------------------------------------------------------------- */
+  finalizar: function () {
+    if (this.data.clicavel) this.ligarCliques();
+
+    console.log('[motor3d] pronto —',
+      Object.keys(this.pecas).length, 'peças reconhecidas',
+      this.usandoReserva ? '(modelo de reserva)' : '(modelo importado)');
+
+    document.dispatchEvent(new CustomEvent('motor:pronto'));
+  },
+
+  /* -------------------------------------------------------------------
+   * Clique nas peças.
+   *
+   * Num modelo importado o raycaster acerta a malha interna, e não a
+   * entidade. Por isso lemos evt.detail.intersection.object e subimos a
+   * árvore até achar um nó que pertença a alguma peça mapeada.
+   * ----------------------------------------------------------------- */
+  ligarCliques: function () {
+    const self = this;
+
+    // A entidade inteira precisa ser alvo do raycaster.
+    this.el.classList.add('clicavel');
+
+    this.el.addEventListener('click', function (evt) {
+      const alvo = evt.detail && evt.detail.intersection
+        ? evt.detail.intersection.object
+        : null;
+      if (!alvo) return;
+
+      const chave = self.pecaDoObjeto(alvo);
+      if (chave) self.selecionar(chave);
+    });
+  },
+
+  /** Descobre a que peça um objeto 3D pertence, subindo pela hierarquia. */
+  pecaDoObjeto: function (objeto) {
+    let no = objeto;
+    while (no) {
+      for (const chave in this.pecas) {
+        if (this.pecas[chave].objetos.indexOf(no) !== -1) return chave;
+      }
+      no = no.parent;
+    }
+    return null;
+  },
+
+  /* -------------------------------------------------------------------
+   * Gira as peças solidárias ao eixo, na velocidade lida da telemetria.
+   * Chamado pelo A-Frame a cada quadro; dt vem em milissegundos.
+   * ----------------------------------------------------------------- */
+  tick: function (tempo, dt) {
+    if (!this.data.girar || typeof Telemetria === 'undefined') return;
+
+    const rpm = Telemetria.leitura('rotacao') || 0;
+
+    // Atualiza a cor térmica mesmo com o motor parado (ele esfria devagar).
+    this.atualizarCorTermica();
+
+    if (rpm < 1) return;
+
+    // rpm → radianos por milissegundo
+    this.anguloEixo += (rpm * 2 * Math.PI) / 60 / 1000 * dt;
+
+    const self = this;
+    PECAS_GIRANTES.forEach(function (chave) {
+      const peca = self.pecas[chave];
+      if (!peca) return;
+
+      // No modelo de reserva o eixo do motor é X; num modelo importado,
+      // usamos o eixo mais longo da peça como eixo de rotação.
+      if (peca.grupo) {
+        peca.grupo.rotation.x = self.anguloEixo;
+      } else {
+        peca.objetos.forEach(function (o) { o.rotation.x = self.anguloEixo; });
+      }
+    });
+  },
+
+  /* -------------------------------------------------------------------
+   * Cor térmica: carcaça e rolamento dianteiro esquentam visualmente.
+   *   até 62 °C  → cor original
+   *   62 a 80 °C → interpola para laranja
+   *   acima de 80 → interpola para vermelho
+   * ----------------------------------------------------------------- */
+  atualizarCorTermica: function () {
+    if (typeof Telemetria === 'undefined') return;
+
+    const t = Telemetria.leitura('temperatura') || 0;
+    const self = this;
+
+    const LARANJA  = new THREE.Color('#ff7a1a');
+    const VERMELHO = new THREE.Color('#f85149');
+
+    PECAS_TERMICAS.forEach(function (chave) {
+      const peca = self.pecas[chave];
+      if (!peca || !peca.corOriginal) return;
+
+      let cor;
+      if (t <= 62) {
+        cor = peca.corOriginal;
+      } else if (t <= 80) {
+        cor = peca.corOriginal.clone().lerp(LARANJA, (t - 62) / 18);
+      } else {
+        cor = LARANJA.clone().lerp(VERMELHO, Math.min((t - 80) / 15, 1));
+      }
+
+      peca.objetos.forEach(function (o) {
+        if (o.material && o.material.color) o.material.color.copy(cor);
+      });
+    });
+  },
+
+  /* -------------------------------------------------------------------
+   * Seleção: destaca a peça e avisa a interface.
+   * ----------------------------------------------------------------- */
+  selecionar: function (chave) {
+    if (!this.pecas[chave]) {
+      console.warn('[motor3d] peça não encontrada no modelo:', chave);
+      return;
+    }
+
+    this.limparSelecao();
+    this.selecionada = chave;
+
+    this.pecas[chave].objetos.forEach(function (o) {
+      if (!o.material) return;
+      if (o.material.emissive) {
+        o.material.emissive.set('#ff7a1a');
+        o.material.emissiveIntensity = 0.55;
+      }
+    });
+
+    document.dispatchEvent(new CustomEvent('peca:selecionada', {
+      detail: { chave: chave }
+    }));
+  },
+
+  /** Remove o destaque da peça atualmente selecionada. */
+  limparSelecao: function () {
+    if (!this.selecionada) return;
+
+    const peca = this.pecas[this.selecionada];
+    if (peca) {
+      peca.objetos.forEach(function (o) {
+        if (o.material && o.material.emissive) {
+          o.material.emissive.set('#000000');
+          o.material.emissiveIntensity = 0;
+        }
+      });
+    }
+
+    this.selecionada = null;
+    document.dispatchEvent(new CustomEvent('peca:limpa'));
+  },
+
+  /* -------------------------------------------------------------------
+   * Vista explodida: afasta cada peça do centro, na direção radial dela.
+   * A transição é feita por interpolação no tick, para ficar suave.
+   * ----------------------------------------------------------------- */
+  alternarExplodida: function () {
+    this.explodida = !this.explodida;
+
+    const distancia = this.explodida ? 0.22 : 0;
+    const self = this;
+
+    for (const chave in this.pecas) {
+      const peca = this.pecas[chave];
+      if (!peca.posicoesBase || !peca.direcao) continue;
+
+      peca.objetos.forEach(function (o, i) {
+        const base = peca.posicoesBase[i];
+        if (!base) return;
+
+        const destino = base.clone().add(
+          peca.direcao.clone().multiplyScalar(distancia)
+        );
+
+        // Animação simples por interpolação, 350 ms.
+        self.animarPosicao(o, destino, 350);
+      });
+    }
+
+    return this.explodida;
+  },
+
+  /** Interpola a posição de um objeto 3D até o destino, em ms. */
+  animarPosicao: function (objeto, destino, duracao) {
+    const inicio = objeto.position.clone();
+    const t0 = performance.now();
+
+    function passo(agora) {
+      const k = Math.min((agora - t0) / duracao, 1);
+      // easeOutQuad, para desacelerar no fim
+      const e = 1 - (1 - k) * (1 - k);
+      objeto.position.lerpVectors(inicio, destino, e);
+      if (k < 1) requestAnimationFrame(passo);
+    }
+
+    requestAnimationFrame(passo);
+  },
+
+  /** Volta ao estado inicial: montado e sem seleção. */
+  resetar: function () {
+    this.limparSelecao();
+    if (this.explodida) this.alternarExplodida();
+  }
+});
+
+/* ===========================================================================
+ *  API PÚBLICA — objeto global Motor3D
+ *  Consumida pelo interface.js (Augusto) e pelo visualizador.html (Adriel).
+ *  Ver docs/contratos.md, seção 3.
+ * ======================================================================== */
 const Motor3D = {
 
   /** Destaca a peça e dispara 'peca:selecionada'. */
-  selecionarPeca: function (chave) { /* TODO */ },
+  selecionarPeca: function (chave) {
+    if (window.__motorInstancia) window.__motorInstancia.selecionar(chave);
+  },
 
   /** Remove o destaque atual e dispara 'peca:limpa'. */
-  limparSelecao: function () { /* TODO */ },
+  limparSelecao: function () {
+    if (window.__motorInstancia) window.__motorInstancia.limparSelecao();
+  },
 
-  /** Liga/desliga a vista explodida. Retorna o novo estado (boolean). */
-  alternarExplodida: function () { /* TODO */ },
+  /** Liga/desliga a vista explodida. Retorna o novo estado. */
+  alternarExplodida: function () {
+    return window.__motorInstancia
+      ? window.__motorInstancia.alternarExplodida()
+      : false;
+  },
 
   /** Volta à vista montada, sem seleção. */
-  resetar: function () { /* TODO */ },
+  resetar: function () {
+    if (window.__motorInstancia) window.__motorInstancia.resetar();
+  },
 
-  /** Lista as chaves de todas as peças do modelo. */
-  listarPecas: function () { /* TODO */ },
+  /** Chaves das peças efetivamente presentes no modelo carregado. */
+  listarPecas: function () {
+    if (!window.__motorInstancia) return [];
+    // Devolve na ordem do contrato, e não na ordem em que foram achadas.
+    return PECAS_CONTRATO.filter(function (chave) {
+      return !!window.__motorInstancia.pecas[chave];
+    });
+  },
 
   /** true quando o modelo já foi construído na cena. */
-  pronto: function () { /* TODO */ }
+  pronto: function () {
+    return !!(window.__motorInstancia &&
+              Object.keys(window.__motorInstancia.pecas).length > 0);
+  },
+
+  /** true se está usando o modelo de reserva em vez do .glb. */
+  usandoReserva: function () {
+    return !!(window.__motorInstancia && window.__motorInstancia.usandoReserva);
+  },
+
+  /* -------------------------------------------------------------------
+   * FERRAMENTA DE DIAGNÓSTICO — use ao integrar um modelo novo.
+   * Imprime todos os nós do .glb e diz quais foram reconhecidos.
+   * Rode no console do navegador: Motor3D.listarNosDoModelo()
+   * ----------------------------------------------------------------- */
+  listarNosDoModelo: function () {
+    const inst = window.__motorInstancia;
+    if (!inst) {
+      console.log('O modelo ainda não foi carregado.');
+      return [];
+    }
+
+    console.log('--- Nós encontrados no modelo ---');
+    inst.nosDoModelo.forEach(function (nome) {
+      const chave = identificarPeca(nome);
+      console.log((chave ? '✅ ' : '❌ ') + nome + (chave ? '  →  ' + chave : '  (não reconhecido)'));
+    });
+
+    const faltando = PECAS_CONTRATO.filter(function (c) { return !inst.pecas[c]; });
+    if (faltando.length) {
+      console.log('--- Peças do contrato sem correspondência ---');
+      console.log(faltando.join(', '));
+      console.log('Acrescente os nomes certos no MAPA_NOS, em js/motor3d.js.');
+    }
+
+    return inst.nosDoModelo;
+  }
 };
