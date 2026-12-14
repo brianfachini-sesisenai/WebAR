@@ -104,18 +104,33 @@ const PECAS_TERMICAS = ['carcaca', 'rolamentoDianteiro'];
  * Para um modelo importado, a direção é calculada a partir da posição real
  * de cada peça — ver guardarPosicoes().
  * ------------------------------------------------------------------------ */
-const DIRECOES_EXPLOSAO = {
-  base:               { x:  0,    y: -1,   z:  0   },
-  carcaca:            { x:  0,    y:  0.9, z:  0   },
-  caixaLigacao:       { x:  0,    y:  1.5, z:  0   },
-  estator:            { x:  0,    y:  0,   z:  1.2 },
-  rotor:              { x:  0,    y:  0,   z: -1.2 },
-  eixo:               { x:  1.3,  y:  0,   z:  0   },
-  rolamentoDianteiro: { x:  1.0,  y:  0.7, z:  0   },
-  rolamentoTraseiro:  { x: -1.0,  y:  0.7, z:  0   },
-  ventoinha:          { x: -1.4,  y:  0,   z:  0   },
-  placa:              { x:  0,    y:  0,   z:  1.5 }
+const DESLOCAMENTO_EXPLOSAO = {
+  // A carcaça é a referência: fica parada e todas as outras saem de dentro
+  // ou de cima dela.
+  carcaca:            { x:  0.00, y:  0.00, z:  0.00 },
+
+  // Eixo vertical: o que se monta por cima e por baixo.
+  caixaLigacao:       { x:  0.00, y:  0.36, z:  0.00 },
+  base:               { x:  0.00, y: -0.32, z:  0.00 },
+
+  // Profundidade: a plaqueta sai da lateral, o estator sai pelo fundo.
+  placa:              { x:  0.00, y:  0.14, z:  0.34 },
+  estator:            { x:  0.00, y: -0.02, z: -0.54 },
+
+  // Lado não acionado (traseira): rolamento e ventoinha.
+  rolamentoTraseiro:  { x: -0.40, y:  0.20, z:  0.00 },
+  ventoinha:          { x: -0.52, y: -0.20, z:  0.00 },
+
+  // Lado acionado (dianteira): conjunto girante e rolamento.
+  rotor:              { x:  0.40, y:  0.24, z:  0.00 },
+  eixo:               { x:  0.60, y: -0.02, z:  0.00 },
+  rolamentoDianteiro: { x:  0.42, y: -0.28, z:  0.00 }
 };
+
+/* Distância usada quando a peça não tem deslocamento previsto — caso de um
+ * modelo importado cujas peças foram reconhecidas. Aí a direção é calculada
+ * a partir da posição real da peça. */
+const DISTANCIA_EXPLOSAO_PADRAO = 0.22;
 
 /* ---------------------------------------------------------------------------
  * Cores do modelo didático.
@@ -416,25 +431,36 @@ AFRAME.registerComponent('motor-industrial', {
     for (const chave in this.pecas) {
       const peca = this.pecas[chave];
 
-      peca.posicoesBase = peca.objetos.map(function (o) {
-        return o.position.clone();
-      });
-
-      // Direção conhecida para esta peça, quando houver.
-      const prevista = DIRECOES_EXPLOSAO[chave];
-
-      if (prevista) {
-        peca.direcao = new THREE.Vector3(prevista.x, prevista.y, prevista.z);
+      /* No modelo didático cada peça é um grupo de entidades, e é o GRUPO
+       * que movemos na vista explodida — nunca as malhas por dentro dele.
+       * Mexer na malha significava disputar a mesma propriedade com o
+       * A-Frame, e animações sobrepostas deixavam as peças em posições
+       * erradas mesmo depois de fechar a vista.
+       * Num modelo importado não há grupo, então aí sim movemos os objetos. */
+      if (peca.grupo) {
+        peca.posicaoBase = peca.grupo.position.clone();
       } else {
-        // Modelo importado sem direção prevista: usa a posição real da peça
-        // em relação ao centro do motor, afastando-a radialmente.
+        peca.posicoesBase = peca.objetos.map(function (o) {
+          return o.position.clone();
+        });
+      }
+
+      // Deslocamento previsto para esta peça, em metros.
+      const previsto = DESLOCAMENTO_EXPLOSAO[chave];
+
+      if (previsto) {
+        peca.deslocamento = new THREE.Vector3(previsto.x, previsto.y, previsto.z);
+      } else {
+        // Modelo importado cujas peças foram reconhecidas: não há arranjo
+        // previsto, então afastamos radialmente a partir do centro do motor.
         const caixa = new THREE.Box3();
         peca.objetos.forEach(function (o) { caixa.expandByObject(o); });
         const centro = caixa.getCenter(new THREE.Vector3());
 
         const dir = centro.clone();
         if (dir.length() < 1e-4) dir.set(0, 1, 0);   // peça no centro: sobe
-        peca.direcao = dir.normalize();
+        peca.deslocamento = dir.normalize()
+                               .multiplyScalar(DISTANCIA_EXPLOSAO_PADRAO);
       }
 
       self.pecas[chave] = peca;
@@ -743,46 +769,77 @@ AFRAME.registerComponent('motor-industrial', {
   },
 
   /* -------------------------------------------------------------------
-   * Vista explodida: afasta cada peça do centro, na direção radial dela.
-   * A transição é feita por interpolação no tick, para ficar suave.
+   * Vista explodida.
+   *
+   * Cada peça vai para o lugar definido em DESLOCAMENTO_EXPLOSAO, montando
+   * um arranjo em estrela em torno da carcaça: o que é de cima sobe, o que é
+   * de baixo desce, o conjunto girante sai pela dianteira e a ventoinha pela
+   * traseira. A carcaça fica parada, servindo de referência.
+   *
+   * A versão anterior calculava a direção a partir do centro de cada peça e
+   * multiplicava por uma distância única. Como quase todas as peças de um
+   * motor são concêntricas, as direções saíam quase iguais e as peças se
+   * empilhavam uma sobre a outra, o que deixava a vista ilegível.
    * ----------------------------------------------------------------- */
   alternarExplodida: function () {
     this.explodida = !this.explodida;
 
-    const distancia = this.explodida ? 0.22 : 0;
+    const aberta = this.explodida;
     const self = this;
 
     for (const chave in this.pecas) {
       const peca = this.pecas[chave];
-      if (!peca.posicoesBase || !peca.direcao) continue;
+      if (!peca.deslocamento) continue;
+
+      // Caminho normal: move o grupo inteiro da peça.
+      if (peca.grupo && peca.posicaoBase) {
+        const destino = aberta
+          ? peca.posicaoBase.clone().add(peca.deslocamento)
+          : peca.posicaoBase.clone();
+
+        self.animarPosicao(peca.grupo, destino, 420);
+        continue;
+      }
+
+      // Modelo importado: não há grupo, então movemos cada objeto.
+      if (!peca.posicoesBase) continue;
 
       peca.objetos.forEach(function (o, i) {
         const base = peca.posicoesBase[i];
         if (!base) return;
 
-        const destino = base.clone().add(
-          peca.direcao.clone().multiplyScalar(distancia)
-        );
-
-        // Animação simples por interpolação, 350 ms.
-        self.animarPosicao(o, destino, 350);
+        self.animarPosicao(o, aberta ? base.clone().add(peca.deslocamento)
+                                     : base.clone(), 420);
       });
     }
 
     return this.explodida;
   },
 
-  /** Interpola a posição de um objeto 3D até o destino, em ms. */
+  /* -------------------------------------------------------------------
+   * Interpola a posição de um objeto 3D até o destino, em milissegundos.
+   *
+   * Cada objeto guarda o identificador da animação em curso. Ao começar uma
+   * nova, a anterior é invalidada — sem isso, tocar duas vezes seguidas no
+   * botão deixava duas animações escrevendo na mesma posição ao mesmo tempo,
+   * e a peça parava num lugar que não era nem o montado nem o explodido.
+   * ----------------------------------------------------------------- */
   animarPosicao: function (objeto, destino, duracao) {
+    const ticket = (objeto.__animacao || 0) + 1;
+    objeto.__animacao = ticket;
+
     const inicio = objeto.position.clone();
     const t0 = performance.now();
 
     function passo(agora) {
+      if (objeto.__animacao !== ticket) return;      // foi substituída
+
       const k = Math.min((agora - t0) / duracao, 1);
-      // easeOutQuad, para desacelerar no fim
-      const e = 1 - (1 - k) * (1 - k);
+      const e = 1 - (1 - k) * (1 - k);               // easeOutQuad
       objeto.position.lerpVectors(inicio, destino, e);
+
       if (k < 1) requestAnimationFrame(passo);
+      else objeto.position.copy(destino);            // encerra exato
     }
 
     requestAnimationFrame(passo);
