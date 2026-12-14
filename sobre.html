@@ -39,17 +39,19 @@
 <body class="tela-home">
 
   <header class="hero">
-    <nav aria-label="Navegação principal">
-      <a class="bt" href="index.html">← Voltar para a página inicial</a>
-    </nav>
-    <h1>Equipe e referências técnicas</h1>
-    <p>
-      <strong>Gêmeo Digital em Realidade Aumentada — Motor Industrial</strong><br>
-      Disciplina: Realidade Virtual aplicada à Simulação Industrial · Turma MA77 · Dezembro de 2026
-    </p>
+    <div class="container">
+      <nav aria-label="Navegação principal">
+        <a class="bt" href="index.html">← Voltar para a página inicial</a>
+      </nav>
+      <h1>Equipe e referências técnicas</h1>
+      <p class="hero-subtitulo">
+        <strong>Gêmeo Digital em Realidade Aumentada — Motor Industrial</strong><br>
+        Disciplina: Realidade Virtual aplicada à Simulação Industrial · Turma MA77 · Dezembro de 2026
+      </p>
+    </div>
   </header>
 
-  <main>
+  <main class="container">
 
     <section class="secao" aria-labelledby="titulo-equipe">
       <h2 id="titulo-equipe">Equipe e divisão de responsabilidades</h2>
@@ -65,8 +67,8 @@
           <tbody>
             <tr>
               <td>Brian Fachini</td>
-              <td>Núcleo 3D, simulação de telemetria, cena de Realidade Aumentada e integração no GitHub Pages</td>
-              <td><code>js/motor3d.js</code>, <code>js/telemetria.js</code>, <code>ar.html</code>, <code>js/app-ar.js</code></td>
+              <td>Núcleo 3D, simulação de telemetria, cena de Realidade Aumentada, API de telemetria, CI e deploy na Vercel</td>
+              <td><code>js/motor3d.js</code>, <code>js/telemetria.js</code>, <code>ar.html</code>, <code>js/app-ar.js</code>, <code>api/leituras.js</code>, <code>vercel.json</code>, <code>.github/workflows/ci.yml</code></td>
             </tr>
             <tr>
               <td>Augusto Pedroti Dantas</td>
@@ -75,7 +77,7 @@
             </tr>
             <tr>
               <td>Adriel Soares</td>
-              <td>Modo 3D sem câmera e controle de câmera orbital (plano B para dispositivos sem câmera)</td>
+              <td>Modo 3D sem marcador (inspeção e rede de segurança na apresentação em tablet) e controle de câmera orbital</td>
               <td><code>visualizador.html</code>, <code>js/orbita.js</code></td>
             </tr>
             <tr>
@@ -177,10 +179,14 @@
   </main>
 
   <footer class="rodape">
-    <p>
-      Turma MA77 — Realidade Virtual aplicada à Simulação Industrial ·
-      <a href="index.html">Voltar à página inicial</a>
-    </p>
+    <div class="container rodape-conteudo">
+      <p>Turma MA77 — Realidade Virtual aplicada à Simulação Industrial</p>
+      <div class="rodape-links">
+        <a href="index.html">Página inicial</a>
+        <a href="ar.html">Abrir em AR</a>
+        <a href="visualizador.html">Modo 3D</a>
+      </div>
+    </div>
   </footer>
 
   <script src="js/fichas.js"></script>
