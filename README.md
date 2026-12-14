@@ -23,8 +23,8 @@ O projeto demonstra a aplicação de um **Gêmeo Digital** diretamente no navega
 
 | Modo | Página | Quando usar | Recursos principais |
 |---|---|---|---|
-| **Realidade Aumentada (WebAR)** | [`ar.html`](ar.html) | Celular ou computador com câmera em `https://` | Rastreamento do marcador Hiro, motor 3D sobreposto ao vídeo e HUD translúcido |
-| **Visualizador 3D (Plano B)** | [`visualizador.html`](visualizador.html) | Computadores sem câmera ou ambiente sem marcador | Câmera orbital (arrastar/zoom), lista lateral de peças e mesmo HUD de telemetria |
+| **Realidade Aumentada (WebAR)** | [`ar.html`](ar.html) | Tablet Android em paisagem, acessado por `https://` | Rastreamento do marcador Hiro, motor 3D sobreposto ao vídeo e HUD translúcido |
+| **Visualizador 3D** | [`visualizador.html`](visualizador.html) | Inspeção sem câmera e sem marcador, e rede de segurança na apresentação | Câmera orbital (arrastar/zoom), lista lateral de peças e mesmo HUD de telemetria |
 
 ---
 
@@ -43,7 +43,7 @@ flowchart LR
 | **1. Captura da câmera** | O navegador solicita permissão de vídeo e transmite a imagem ao vivo para a cena WebAR. |
 | **2. Rastreamento do marcador** | O **AR.js** detecta o marcador Hiro e calcula sua posição e orientação 3D em tempo real. |
 | **3. Renderização do modelo** | O **A-Frame** exibe o motor trifásico de 10 peças com rotação proporcional ao RPM e vista explodida. |
-| **4. Telemetria simulada** | O módulo de sensores simula temperatura, vibração, corrente, tensão, rotação e fator de potência, alimentando cards, minigráficos e log de alarmes. |
+| **4. Telemetria simulada** | O módulo de sensores simula temperatura, vibração, rotação, corrente, tensão e carga, alimentando cards, minigráficos e log de alarmes. |
 | **5. Interação com componentes** | Ao tocar em uma peça no 3D (ou na lista lateral), a interface abre sua ficha técnica e destaca os riscos associados. |
 
 ---
@@ -117,7 +117,7 @@ flowchart LR
 
 > _(Salvar as imagens em `docs/capturas/` após a publicação na Vercel e atualizar os caminhos abaixo.)_
 
-| Tela | Desktop | Celular |
+| Tela | Tablet | Desktop |
 |---|---|---|
 | **Página inicial (`index.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
 | **Realidade Aumentada (`ar.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |

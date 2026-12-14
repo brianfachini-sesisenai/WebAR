@@ -20,3 +20,7 @@ dist/
 
 # ----- Vercel -----
 .vercel/
+
+# ----- Ferramentas locais -----
+.claude/
+teste-*.html
