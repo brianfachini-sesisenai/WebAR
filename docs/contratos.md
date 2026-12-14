@@ -250,3 +250,108 @@ simplesmente não aparece — e sem erro no console, o que é pior para depurar.
 
 > Os botões não precisam de nada especial no HTML além do id: o `interface.js`
 > se encarrega de ligar cada um ao comando certo.
+
+---
+
+## 7. API de telemetria (Vercel)
+
+Responsável: **Brian**. Quem consome: `js/telemetria.js`.
+
+### Por que o projeto saiu do GitHub Pages
+
+O GitHub Pages só serve arquivos estáticos — não executa código no servidor.
+Para ter um endpoint de verdade é preciso um serviço que rode funções, e por
+isso o projeto inteiro passou a ser publicado na **Vercel**: site e API no
+mesmo deploy, a partir do mesmo repositório.
+
+| O que | Onde fica | Como é servido |
+|---|---|---|
+| Site (HTML, CSS, JS, modelo 3D) | raiz do repositório | arquivos estáticos |
+| API de telemetria | pasta `/api` | funções serverless |
+
+**Consequência importante: site e API ficam na mesma origem.** Isso elimina o
+CORS e permite chamar a API por caminho relativo, sem precisar escrever o
+domínio em lugar nenhum:
+
+```js
+fetch('/api/leituras')        // ✅ funciona em produção e no vercel dev
+```
+
+Nada de `https://meu-projeto.vercel.app/api/leituras` no código — URL absoluta
+quebra quando o domínio muda e atrapalha o desenvolvimento local.
+
+### Estrutura
+
+Funções serverless ficam na pasta `/api` na raiz do repositório. Cada arquivo
+vira um endpoint, com o caminho igual ao nome do arquivo:
+
+```
+api/leituras.js   →   https://SEU-PROJETO.vercel.app/api/leituras
+```
+
+### Contrato do endpoint
+
+```
+GET /api/leituras
+```
+
+Resposta `200 OK`, `Content-Type: application/json`:
+
+```json
+{
+  "temperatura": 61.8,
+  "vibracao": 2.14,
+  "rotacao": 1764,
+  "corrente": 28.7,
+  "tensao": 379,
+  "carga": 78,
+  "timestamp": "2026-12-14T13:05:22.000Z"
+}
+```
+
+**As seis chaves são obrigatórias e têm exatamente estes nomes** — são as
+mesmas dos canais da seção 1. Todos os valores são números, nas unidades já
+definidas: °C, mm/s, rpm, A, V e %. O `timestamp` é opcional.
+
+Se a API não conseguir obter os dados (broker fora do ar, por exemplo),
+responda `503` com `{ "erro": "descrição" }`. O front trata a falha e continua
+com a última leitura válida.
+
+### Como o front consome
+
+Nada na interface muda. O `telemetria.js` troca a simulação pela fonte real:
+
+```js
+Telemetria.conectarFonteExterna(async function () {
+  const r = await fetch('/api/leituras');
+  if (!r.ok) throw new Error('API indisponível');
+  return await r.json();
+});
+```
+
+Cards, alarmes, gráficos e a cor térmica do modelo 3D continuam funcionando
+sem nenhuma alteração — é para isso que o ponto de extensão existe.
+
+### ⚠️ Armadilhas da integração
+
+1. **CORS: não é problema aqui.** Site e API estão na mesma origem, então não
+   há requisição cross-origin. Só vira problema se alguém escrever a URL
+   absoluta no `fetch` — use sempre o caminho relativo `/api/leituras`.
+2. **HTTPS obrigatório.** Uma página servida em `https://` não consegue buscar
+   dados em `http://`: o navegador bloqueia como *mixed content*. A Vercel já
+   entrega HTTPS, então a atenção é só se a API for buscar dados em outra
+   fonte — essa fonte também precisa ser HTTPS.
+3. **MQTT não roda no navegador puro.** Se a fonte for um broker MQTT, é a
+   função da Vercel que fala com ele e devolve JSON; o navegador só fala MQTT
+   sobre WebSocket seguro (`wss://`), o que nem todo broker expõe. Essa é,
+   aliás, a melhor justificativa técnica para a API existir.
+4. **Credenciais nunca no código.** Se a fonte exigir token ou senha, use as
+   *Environment Variables* da Vercel e leia com `process.env`. O repositório é
+   público — qualquer chave commitada está exposta, mesmo que removida depois.
+
+### Se não houver fonte de dados real
+
+**Não crie a API.** Sem um sensor ou broker de verdade por trás, um endpoint que
+devolve número aleatório só acrescenta um ponto de falha — a simulação do
+`telemetria.js` já faz isso melhor, e offline. A API só se justifica quando há
+dado real para entregar.

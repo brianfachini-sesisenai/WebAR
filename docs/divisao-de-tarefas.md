@@ -25,9 +25,16 @@ conflito de merge. Se você precisar que algo mude num arquivo que não é seu,
 | `js/telemetria.js` | Simulação dos 6 sensores: modelo térmico, ruído, partida, injeção de falha e ponto de extensão para IoT real |
 | `ar.html` | Cena de Realidade Aumentada com o marcador |
 | `js/app-ar.js` | Detecção de marcador, erro de câmera e aviso de HTTPS |
+| `api/*.js` | **API de telemetria** — funções serverless hospedadas na Vercel |
+| `vercel.json` | Configuração de deploy da Vercel |
 
 Também é responsável por: criar o repositório, integrar os Pull Requests e
-publicar no GitHub Pages.
+publicar o projeto na Vercel.
+
+> **Por que a API é do Brian e não de um sexto responsável:** a API é a outra
+> metade da camada de dados. Ela e o `telemetria.js` precisam concordar no
+> formato do JSON a cada mudança — separar os dois entre duas pessoas criaria
+> exatamente o tipo de dependência cruzada que esta divisão evita.
 
 ### Augusto Pedroti Dantas — Interface de monitoramento
 
@@ -99,7 +106,8 @@ Um commit gigante no fim não demonstra participação.
 | 0 | Brian | Commit inicial: esqueleto, contratos e documentação de apoio |
 | 1 | Bruno | `css/base.css` — só o bloco `:root`, direto na `main` |
 | 2 | **os 5 em paralelo** | Cada um na sua branch |
-| 3 | Brian | Merge dos PRs, teste no celular, publicação no GitHub Pages |
+| 3 | Brian | Merge dos PRs, teste no celular, deploy na Vercel |
+| 3b | Brian | API: implementar `/api`, publicar e apontar o `conectarFonteExterna` |
 | 4 | Bruno + todos | Capturas, README final |
 | 5 | **todos** | Postar os 2 links na plataforma — **individualmente** |
 
@@ -115,10 +123,17 @@ Um commit gigante no fim não demonstra participação.
 
 ---
 
-## 6. Dois pontos que podem custar nota
+## 6. Três pontos que podem custar nota
 
-1. **A Realidade Aumentada exige HTTPS.** Só funciona em `https://` ou
-   `localhost`. Teste sempre pelo link do GitHub Pages, nunca abrindo o
-   `index.html` direto do disco.
-2. **Todos precisam postar a entrega individualmente** na plataforma, com os
-   dois links: o do repositório e o do site no GitHub Pages.
+1. **⚠️ Pendência: hospedagem na Vercel em vez do GitHub Pages.** O enunciado
+   pede, com estas palavras, que o site esteja publicado via GitHub Pages. A
+   equipe optou pela Vercel porque o Pages não executa código no servidor e a
+   API de telemetria precisa de funções serverless. **O Brian está alinhando
+   isso com o professor** — confirmar o aval antes da entrega e guardar a
+   resposta por escrito. Se não for liberado, o plano B é publicar nos dois a
+   partir do mesmo repositório: Pages para o site, Vercel para a API.
+2. **A Realidade Aumentada exige HTTPS.** Só funciona em `https://` ou
+   `localhost`. A Vercel já entrega HTTPS — o que não funciona é abrir o
+   `index.html` direto do disco. Teste sempre pelo link publicado.
+3. **Todos precisam postar a entrega individualmente** na plataforma, com os
+   dois links: o do repositório e o do site publicado.
