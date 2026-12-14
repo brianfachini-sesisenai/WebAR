@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- =============================================================================
+     ar.html — Tela de Realidade Aumentada
+     -----------------------------------------------------------------------------
+     RESPONSÁVEL: Brian Fachini
+
+     OBJETIVO
+     Abrir a câmera, reconhecer o marcador e ancorar nele o modelo 3D do motor,
+     com o HUD de telemetria sobreposto.
+
+     TAREFAS
+       [ ] Montar a <a-scene> com o atributo arjs e a <a-marker preset="hiro">
+       [ ] Pôr dentro do marcador a entidade <a-entity motor-industrial>
+       [ ] Iluminação: ambient + directional (sem luz, o modelo fica chapado)
+       [ ] Habilitar o clique nas peças com cursor="rayOrigin: mouse" e
+           raycaster="objects: .clicavel" na própria cena
+       [ ] Criar os contêineres do HUD com os ids da tabela abaixo
+       [ ] Ajustar escala e posição do motor sobre o marcador
+       [ ] Testar em Android e em iOS (o Safari exige um gesto do usuário para
+           liberar a câmera)
+       [ ] Se der tempo: avaliar marcador NFT (imagem natural) no lugar do Hiro
+
+     IDS QUE O HUD PRECISA TER  (contrato com o interface.js do Augusto)
+       #selo-status ......... selo de status geral
+       #painel-sensores ..... contêiner dos 6 cards de sensor
+       #painel-ficha ........ painel lateral da ficha técnica
+       #bt-fechar-ficha ..... botão de fechar o painel
+       #log-eventos ......... lista do log de alarmes
+       #bt-motor ............ ligar / parar o motor
+       #bt-falha ............ injetar / remover a falha de rolamento
+       #bt-explodir ......... vista explodida
+       #bt-reset ............ reset da visualização
+     IDS ESPECÍFICOS DESTA TELA  (usados pelo app-ar.js)
+       #marcador ............ a entidade <a-marker>
+       #dica-marcador ....... dica "aponte a câmera para o marcador"
+       #aviso-https ......... aviso de página fora de HTTPS
+
+     ⚠️ A ordem dos <script> no fim do arquivo é obrigatória: bibliotecas →
+        dados → componentes 3D → interface. Ver docs/contratos.md, seção 5.
+============================================================================== -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Visualização em AR — Motor Industrial</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- 1. Bibliotecas externas: A-Frame (render 3D) e AR.js (rastreamento) -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/interface.css">
+</head>
+
+<body class="tela-ar">
+
+  <!-- TODO (Brian): montar a cena de AR e o HUD a partir daqui. -->
+
+  <!-- 2. Dados → 3. Componentes 3D → 4. Interface -->
+  <script src="js/fichas.js"></script>
+  <script src="js/telemetria.js"></script>
+  <script src="js/motor3d.js"></script>
+  <script src="js/app-ar.js"></script>
+  <script src="js/interface.js"></script>
+</body>
+</html>

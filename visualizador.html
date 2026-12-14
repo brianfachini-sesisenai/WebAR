@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- =============================================================================
+     visualizador.html — Modo 3D (sem câmera)
+     -----------------------------------------------------------------------------
+     RESPONSÁVEL: Adriel Soares
+
+     OBJETIVO
+     Mostrar o mesmo motor 3D e o mesmo HUD da tela de AR, mas navegando com a
+     câmera orbital em vez da câmera do aparelho.
+
+     ⚠️ ESTA TELA NÃO É OPCIONAL. É o plano B obrigatório: se na hora da
+        avaliação o computador não tiver câmera, ou o marcador não estiver
+        impresso, é ela que demonstra o projeto inteiro. Tem que funcionar em
+        qualquer navegador.
+
+     TAREFAS
+       [ ] Montar a <a-scene> SEM o AR.js (esta tela não usa câmera)
+       [ ] Entidade <a-entity motor-industrial> — o mesmo componente da tela de
+           AR, sem duplicar código 3D
+       [ ] Câmera com o componente orbita-camera (que você escreve em js/orbita.js),
+           com look-controls e wasd-controls desabilitados
+       [ ] Iluminação e um piso de referência, para dar noção de escala
+       [ ] Habilitar o clique nas peças: cursor="rayOrigin: mouse" e
+           raycaster="objects: .clicavel" na cena
+       [ ] Lista lateral de componentes em #lista-pecas, montada por JavaScript a
+           partir de Motor3D.listarPecas() + MOTOR.pecas[chave].nome.
+           Clicar no item chama Motor3D.selecionarPeca(chave) — o mesmo caminho
+           do clique no 3D, então a interface reage igual.
+           Monte a lista dentro do evento 'motor:pronto'.
+       [ ] Indicar na lista qual peça está selecionada
+       [ ] Botão de resetar a câmera
+       [ ] Criar os mesmos contêineres de HUD da ar.html (ids na tabela abaixo)
+       [ ] Testar o arrasto e a pinça no celular
+
+     IDS QUE O HUD PRECISA TER  (contrato com o interface.js do Augusto)
+       #selo-status · #painel-sensores · #painel-ficha · #bt-fechar-ficha
+       #log-eventos · #bt-motor · #bt-falha · #bt-explodir · #bt-reset
+     ID ESPECÍFICO DESTA TELA
+       #lista-pecas ......... <ul> da lista lateral de componentes
+
+     ⚠️ A ordem dos <script> é obrigatória. Ver docs/contratos.md, seção 5.
+============================================================================== -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modo 3D — Motor Industrial</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Só o A-Frame: esta tela não carrega o AR.js -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/interface.css">
+</head>
+
+<body class="tela-3d">
+
+  <!-- TODO (Adriel): montar a cena 3D, a lista de peças e o HUD a partir daqui. -->
+
+  <script src="js/fichas.js"></script>
+  <script src="js/telemetria.js"></script>
+  <script src="js/motor3d.js"></script>
+  <script src="js/orbita.js"></script>
+  <script src="js/interface.js"></script>
+</body>
+</html>

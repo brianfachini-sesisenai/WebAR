@@ -1,0 +1,34 @@
+/* =============================================================================
+ *  interface.css — HUD, cards de sensor e painel de ficha técnica
+ * -----------------------------------------------------------------------------
+ *  RESPONSÁVEL: Augusto Pedroti Dantas
+ *
+ *  OBJETIVO
+ *  Estilizar tudo que fica sobreposto à cena 3D nas telas ar.html e
+ *  visualizador.html.
+ *
+ *  TAREFAS
+ *    [ ] Layout base: a cena ocupa a tela inteira (position: fixed; inset: 0) e
+ *        o HUD vem por cima com z-index maior
+ *    [ ] pointer-events: none nos contêineres do HUD, para o clique "passar"
+ *        até o modelo 3D; reativar com pointer-events: auto só nos botões e no
+ *        painel de ficha. Sem isso, não dá para tocar nas peças.
+ *    [ ] .card-sensor — borda colorida por status, ícone, valor em destaque,
+ *        unidade menor e o limiar de alarme no rodapé
+ *    [ ] .grafico — dimensionar o canvas do minigráfico
+ *    [ ] .selo — selo de status geral, bem visível
+ *    [ ] .painel-ficha — painel lateral, com o bloco de risco destacado em
+ *        vermelho (é requisito de segurança: NR-10 e NR-12)
+ *    [ ] .log-eventos — lista em fonte monoespaçada, com rolagem
+ *    [ ] .bt — botões, incluindo o estado .ativo
+ *    [ ] Legibilidade sobre o vídeo da câmera: fundo semitransparente com
+ *        backdrop-filter: blur() resolve bem
+ *    [ ] Responsivo: no celular em pé, os cards devem rolar na horizontal e o
+ *        painel de ficha ocupar a tela toda
+ *
+ *  ⚠️ Não escreva cor em hexadecimal. Use as variáveis de css/base.css.
+ *     A classe status-* que o seu JS aplica no card já define --cor-status com
+ *     a cor certa, então basta usar var(--cor-status) na borda e no texto.
+ * ========================================================================== */
+
+/* TODO (Augusto): escrever a partir daqui. */

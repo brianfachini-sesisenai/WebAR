@@ -1,0 +1,47 @@
+/* =============================================================================
+ *  base.css — Fundação visual do projeto
+ * -----------------------------------------------------------------------------
+ *  RESPONSÁVEL: Bruno Rafael Varela Nunes
+ *
+ *  OBJETIVO
+ *  É o arquivo que TODAS as páginas carregam e do qual todo mundo depende.
+ *  Define a identidade visual, o reset e as variáveis que os outros três CSS
+ *  vão consumir.
+ *
+ *  ⚠️ PRIORIDADE: este é o primeiro arquivo a ser entregue. Enquanto as
+ *     variáveis de cor não existirem, o Augusto e o Adriel não conseguem
+ *     estilizar as telas deles. Combine de subir primeiro só o bloco :root.
+ *
+ *  TAREFAS
+ *    [ ] Reset básico (box-sizing, margens, imagens, botões)
+ *    [ ] Definir no :root as variáveis abaixo — os NOMES são contrato com o
+ *        resto da equipe (docs/contratos.md, seção 4), os VALORES são sua
+ *        escolha de design:
+ *
+ *          --cor-fundo          fundo da página
+ *          --cor-superficie     cards, painéis, barras
+ *          --cor-borda          divisórias e contornos
+ *          --cor-texto          texto principal
+ *          --cor-texto-fraco    legendas, unidades, rótulos
+ *          --cor-destaque       cor de marca do projeto
+ *          --cor-normal         verde    — sensor dentro da faixa
+ *          --cor-atencao        amarelo  — acima do limiar de alarme
+ *          --cor-critico        vermelho — acima do limiar de trip
+ *          --cor-info           azul     — informação neutra
+ *          --raio               arredondamento padrão
+ *          --espaco             espaçamento padrão
+ *          --fonte-mono         fonte monoespaçada (valores numéricos)
+ *
+ *    [ ] Classes de status compartilhadas, cada uma expondo --cor-status:
+ *          .status-normal · .status-atencao · .status-critico · .status-parado
+ *    [ ] Escala tipográfica (títulos, pesos, line-height)
+ *    [ ] Componentes reutilizáveis: .botao, .cartao, .selo, .aviso
+ *    [ ] Grid e breakpoints responsivos (celular / tablet / desktop)
+ *    [ ] Conferir contraste acessível (mínimo AA) nas cores de alarme
+ *    [ ] Criar assets/favicon.svg
+ *
+ *  SUGESTÃO: paleta escura. A tela de AR fica sobreposta à imagem da câmera,
+ *  e um fundo claro ofusca o vídeo e atrapalha a leitura dos sensores.
+ * ========================================================================== */
+
+/* TODO (Bruno): escrever a partir daqui. */
