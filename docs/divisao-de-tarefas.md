@@ -25,8 +25,9 @@ conflito de merge. Se você precisar que algo mude num arquivo que não é seu,
 | `js/telemetria.js` | Simulação dos 6 sensores: modelo térmico, ruído, partida, injeção de falha e ponto de extensão para IoT real |
 | `ar.html` | Cena de Realidade Aumentada com o marcador |
 | `js/app-ar.js` | Detecção de marcador, erro de câmera e aviso de HTTPS |
-| `api/*.js` | **API de telemetria** — funções serverless hospedadas na Vercel |
+| `api/*.js` | **API de telemetria** — funções serverless na Vercel. Documentação completa em [`api.md`](api.md) |
 | `vercel.json` | Configuração de deploy da Vercel |
+| `.github/` | Workflow de CI e scripts de verificação |
 
 Também é responsável por: criar o repositório, integrar os Pull Requests e
 publicar o projeto na Vercel.
@@ -88,17 +89,76 @@ Cada um trabalha na própria branch e abre um Pull Request. Assim fica
 registrado no histórico quem fez o quê — que é exatamente o que os critérios
 de *versionamento* e *colaboração em equipe* avaliam.
 
+### Padrão de nome de branch (Conventional Branch)
+
+Toda branch, exceto a `main`, segue:
+
+```
+<tipo>/<descricao>
+```
+
+Em minúsculas, com palavras separadas por hífen. **O CI valida isso
+automaticamente em todo Pull Request** — nome fora do padrão reprova a
+verificação e o PR não deve ser mergeado assim.
+
+| Prefixo | Quando usar |
+|---|---|
+| `feat/` ou `feature/` | nova funcionalidade |
+| `fix/` ou `bugfix/` | correção de bug |
+| `hotfix/` | correção urgente |
+| `release/` | branch de lançamento |
+| `chore/` | tarefas sem relação com o código (dependências, configuração) |
+| `docs/` | documentação |
+| `test/` | testes |
+| `refactor/` | reestruturação sem mudar comportamento |
+| `perf/` | melhoria de performance |
+| `style/` | formatação, espaçamento |
+
+### Branches deste projeto
+
 ```
 main
- ├── parte/brian
- ├── parte/augusto
- ├── parte/adriel
- ├── parte/andre
- └── parte/bruno
+ ├── feat/motor-3d-telemetria-ar        Brian
+ ├── feat/api-telemetria                Brian
+ ├── feat/interface-hud-monitoramento   Augusto
+ ├── feat/visualizador-3d-orbita        Adriel
+ ├── feat/fichas-tecnicas-e-sobre       André
+ ├── feat/identidade-visual-home        Bruno
+ └── docs/readme-e-relatorio            Bruno
 ```
+
+Correções entram como `fix/<o-que-foi-corrigido>` — por exemplo
+`fix/marcador-nao-detectado`.
+
+Se você já criou uma branch com nome fora do padrão:
+
+```
+git branch -m <novo-nome>
+git push origin -u <novo-nome>
+git push origin --delete <nome-antigo>
+```
+
+### Commits
 
 Faça **commits pequenos e frequentes**, com mensagens que digam o que mudou.
 Um commit gigante no fim não demonstra participação.
+
+### Verificação automática (CI)
+
+Todo Pull Request dispara o workflow `.github/workflows/ci.yml`, que confere:
+
+| Verificação | O que pega |
+|---|---|
+| Nome da branch | Nome fora do padrão Conventional Branch |
+| Sintaxe | Erro de sintaxe em qualquer `.js` ou `.json` |
+| Caminhos | `<script src>` ou `<link href>` apontando para arquivo inexistente |
+| Contratos | Chave de peça, canal de telemetria ou id de HUD fora do combinado |
+
+São justamente os erros que **não aparecem no console do navegador**: a tela
+abre em branco e ninguém sabe por quê. O CI aponta o arquivo antes do merge.
+
+Enquanto um arquivo ainda for esqueleto, as pendências dele saem como
+**aviso**, não como erro — o CI não fica vermelho à toa.
 
 ---
 

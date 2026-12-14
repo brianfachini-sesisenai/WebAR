@@ -280,6 +280,10 @@ Elemento de HUD solto fora de `#hud` simplesmente não aparece durante a AR.
 
 Responsável: **Brian**. Quem consome: `js/telemetria.js`.
 
+> 📘 **Documentação completa em [`api.md`](api.md)**: endpoints, formatos,
+> códigos de erro, variáveis de ambiente e desenvolvimento local.
+> A seção abaixo é só o resumo do contrato com o front.
+
 ### Por que o projeto saiu do GitHub Pages
 
 O GitHub Pages só serve arquivos estáticos — não executa código no servidor.

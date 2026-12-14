@@ -73,14 +73,14 @@
       <p>
         Este protótipo demonstra como um <strong>Gêmeo Digital</strong> em Realidade
         Aumentada (WebAR) apoia a inspeção e a manutenção industrial. Ao apontar a
-        câmera para um marcador físico, o técnico visualiza o motor 3D em escala,
+        câmera do tablet para o marcador, o técnico visualiza o motor 3D em escala,
         acompanha sensores simulados em tempo real e consulta a ficha técnica e os
         riscos de cada componente.
       </p>
       <div class="aviso aviso-atencao">
         <strong>Atenção:</strong> o modo de Realidade Aumentada exige acesso à câmera
         e funciona apenas em conexões seguras (<code>https://</code> ou
-        <code>localhost</code>). Caso o computador não tenha câmera, utilize o
+        <code>localhost</code>). Caso não haja câmera disponível, utilize o
         <a href="visualizador.html">modo 3D</a> como alternativa completa.
       </div>
     </section>
@@ -103,7 +103,7 @@
         </li>
         <li>
           <strong>Telemetria em tempo real:</strong> o módulo de sensores simula
-          temperatura, vibração, corrente, tensão, rotação e fator de potência,
+          temperatura, vibração, rotação, corrente, tensão e carga,
           atualizando cards, gráficos e alarmes.
         </li>
         <li>
@@ -118,33 +118,35 @@
       <h2>Como usar</h2>
       <ol class="passo-a-passo">
         <li>
-          Abra o marcador Hiro abaixo na <strong>tela de outro aparelho</strong>
-          (celular ou notebook) e apoie sobre a mesa.
+          Abra o marcador Hiro abaixo na tela de <strong>outro aparelho</strong>
+          (celular ou notebook) e apoie na mesa, com pelo menos
+          <strong>8 cm de lado</strong> e a borda preta inteira à mostra.
         </li>
         <li>
-          <strong>Reduza o brilho</strong> da tela desse aparelho para evitar
-          reflexos que atrapalham a detecção do marcador.
+          <strong>Baixe o brilho</strong> desse aparelho: reflexo e excesso de luz
+          atrapalham a detecção do marcador.
         </li>
         <li>
-          No <strong>tablet em paisagem</strong>, acesse esta página por
-          <code>https://</code> (Vercel), clique em <strong>Abrir em AR</strong> e
-          autorize o uso da câmera.
+          No <strong>tablet</strong>, acesse esta página por <code>https://</code> e
+          clique em <strong>Abrir em AR</strong>.
         </li>
         <li>
-          Aponte a câmera para o marcador a cerca de <strong>30 cm</strong> de
-          distância e toque nas peças do motor para ver as informações técnicas.
+          Autorize o uso da câmera e aponte para o marcador, a cerca de 30 cm.
         </li>
         <li>
-          Sem câmera ou marcador? Abra o <a href="visualizador.html">modo 3D</a>
-          e use o mouse ou toque para girar, aproximar e inspecionar as peças.
+          Toque nas peças do motor para abrir a ficha técnica de cada componente.
+        </li>
+        <li>
+          Sem câmera? Abra o <a href="visualizador.html">modo 3D</a> e use o mouse
+          ou toque para girar, aproximar e inspecionar as peças.
         </li>
       </ol>
 
       <figure class="marcador cartao">
-        <img src="assets/marcador-hiro.png" alt="Marcador Hiro para exibição em tela secundária na Realidade Aumentada">
+        <img src="assets/marcador-hiro.png" alt="Marcador Hiro usado para rastreamento em Realidade Aumentada">
         <figcaption class="texto-fraco">
-          Marcador Hiro oficial — abra na tela de outro aparelho com brilho
-          reduzido, mantendo a borda preta íntegra e sem reflexos.
+          Marcador Hiro oficial — abra esta imagem na tela de um segundo aparelho,
+          com no mínimo 8 × 8 cm, brilho reduzido e margem branca em volta.
         </figcaption>
       </figure>
     </section>
