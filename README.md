@@ -15,7 +15,12 @@ Virtual aplicada à Simulação Industrial* — Turma MA77.
 | | |
 |---|---|
 | **Repositório** | _(preencher)_ |
-| **Site no GitHub Pages** | _(preencher)_ |
+| **Site publicado** | _(preencher)_ |
+
+> O site e a API de telemetria são publicados juntos na **Vercel**, a partir
+> deste mesmo repositório. A escolha pela Vercel no lugar do GitHub Pages se
+> deve à API: o Pages serve apenas arquivos estáticos e não executa funções
+> no servidor.
 
 ---
 
