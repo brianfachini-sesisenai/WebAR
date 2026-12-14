@@ -23,7 +23,10 @@
  *  ⚠️ Use as variáveis de css/base.css. Nada de cor em hexadecimal aqui.
  * ========================================================================== */
 
-.tela-home .container {
+.tela-home .container,
+.tela-home .hero > :not(.container),
+.tela-home main:not(:has(.container)),
+.tela-home .rodape > :not(.container) {
   width: 100%;
   max-width: 76ch;
   margin-inline: auto;
@@ -147,6 +150,35 @@
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* ----- Tabelas (sobre.html e conteúdo) ------------------------------------ */
+.tela-home .cartao:has(table) {
+  overflow-x: auto;
+}
+
+.tela-home table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.tela-home th,
+.tela-home td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.tela-home thead th {
+  color: var(--cor-destaque);
+  font-weight: 600;
+  border-bottom-width: 2px;
+}
+
+.tela-home tbody tr:last-child td {
+  border-bottom: none;
 }
 
 /* ----- Rodapé ------------------------------------------------------------- */

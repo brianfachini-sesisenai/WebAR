@@ -14,7 +14,7 @@
 
 Construí a fundação visual do projeto em `css/base.css`, definindo o contrato de 13 variáveis CSS no `:root` (`--cor-fundo`, `--cor-superficie`, `--cor-borda`, `--cor-texto`, `--cor-texto-fraco`, `--cor-destaque`, `--cor-normal`, `--cor-atencao`, `--cor-critico`, `--cor-info`, `--raio`, `--espaco` e `--fonte-mono`) e as quatro classes de status compartilhadas (`.status-normal`, `.status-atencao`, `.status-critico` e `.status-parado`) que expõem `--cor-status` para o restante da equipe.
 
-Em seguida, desenvolvi a página inicial (`index.html`) e seu estilo (`css/home.css`), apresentando o propósito do Gêmeo Digital, o fluxo da solução em cinco etapas, o passo a passo de uso com o marcador Hiro (`assets/marcador-hiro.png`) pronto para impressão e os links diretos para o modo AR (`ar.html`), modo 3D (`visualizador.html`) e página da equipe (`sobre.html`).
+Em seguida, desenvolvi a página inicial (`index.html`) e seu estilo (`css/home.css`), apresentando o propósito do Gêmeo Digital, o fluxo da solução em cinco etapas, o passo a passo de uso no tablet em paisagem com o marcador Hiro (`assets/marcador-hiro.png`) em tela secundária e os links diretos para o modo AR (`ar.html`), modo 3D (`visualizador.html`) e página da equipe (`sobre.html`).
 
 ## Decisões técnicas
 
@@ -24,7 +24,7 @@ Em seguida, desenvolvi a página inicial (`index.html`) e seu estilo (`css/home.
 
 ## Dificuldades e como resolvi
 
-- **Contraste do marcador Hiro sobre tema escuro:** um fundo escuro ao redor do marcador prejudicaria o recorte e a detecção após a impressão; resolvi aplicando preenchimento branco ao redor da imagem dentro do card `.marcador`.
+- **Contraste do marcador Hiro sobre tema escuro:** um fundo escuro ao redor do marcador prejudicaria a detecção na tela secundária; resolvi aplicando preenchimento branco ao redor da imagem dentro do card `.marcador`.
 - **Alinhamento com módulos paralelos:** como os demais integrantes dependem das variáveis de `base.css`, priorizei a definição do `:root` e das classes `.status-*` antes de estilizar a página inicial.
 
 ## Referências que usei
