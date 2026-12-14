@@ -61,37 +61,37 @@ const Telemetria = (function () {
    * ------------------------------------------------------------------- */
   const CANAIS = {
     temperatura: {
-      nome: 'Temp. mancal LA', unidade: '°C', icone: '🌡',
+      nome: 'Temp. mancal LA', unidade: '°C', icone: 'thermometer',
       alvo: 62, repouso: TEMP_AMBIENTE, ruido: 0.25, tau: 18,
       alarme: 80, trip: 95, casas: 1,
       descricao: 'Termorresistência PT100 no alojamento do rolamento dianteiro.'
     },
     vibracao: {
-      nome: 'Vibração RMS', unidade: 'mm/s', icone: '〰',
+      nome: 'Vibração RMS', unidade: 'mm/s', icone: 'activity',
       alvo: 2.1, repouso: 0.05, ruido: 0.12, tau: 3,
       alarme: 4.5, trip: 7.1, casas: 2,
       descricao: 'Acelerômetro radial no mancal LA. Limiares conforme ISO 10816-3.'
     },
     rotacao: {
-      nome: 'Rotação', unidade: 'rpm', icone: '⟳',
+      nome: 'Rotação', unidade: 'rpm', icone: 'rotate-cw',
       alvo: 1765, repouso: 0, ruido: 3.5, tau: 2,
       alarme: 1830, trip: 1900, casas: 0,
       descricao: 'Encoder incremental no eixo traseiro. Nominal de 1765 rpm.'
     },
     corrente: {
-      nome: 'Corrente de linha', unidade: 'A', icone: '⚡',
+      nome: 'Corrente de linha', unidade: 'A', icone: 'zap',
       alvo: 28.8, repouso: 0, ruido: 0.35, tau: 1.5,
       alarme: 33.1, trip: 36.0, casas: 1,
       descricao: 'Transformador de corrente na fase R. Nominal de 28,8 A.'
     },
     tensao: {
-      nome: 'Tensão de linha', unidade: 'V', icone: '🔌',
+      nome: 'Tensão de linha', unidade: 'V', icone: 'plug-zap',
       alvo: 380, repouso: 379, ruido: 1.8, tau: 0,
       alarme: 399, trip: 418, casas: 0,
       descricao: 'Medição entre fases no painel de alimentação.'
     },
     carga: {
-      nome: 'Carga do motor', unidade: '%', icone: '📊',
+      nome: 'Carga do motor', unidade: '%', icone: 'gauge',
       alvo: 78, repouso: 0, ruido: 1.2, tau: 2,
       alarme: 100, trip: 110, casas: 0,
       descricao: 'Relação entre a potência absorvida e a potência nominal.'

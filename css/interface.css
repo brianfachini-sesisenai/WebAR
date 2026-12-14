@@ -53,6 +53,24 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * ÍCONES
+ * SVG da biblioteca Lucide, injetados pelo interface.js. Como usam
+ * stroke="currentColor", basta herdar a cor do elemento em volta — é isso que
+ * faz o ícone do card mudar junto com o status, sem regra extra.
+ * ------------------------------------------------------------------------ */
+.icone {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  stroke-width: 2;
+  vertical-align: -0.125em;
+}
+
+.card-icone .icone { width: 0.95rem; height: 0.95rem; }
+.bt-fechar  .icone { width: 1.05rem; height: 1.05rem; }
+#hud .bt    .icone { width: 1rem;    height: 1rem; }
+
+/* ---------------------------------------------------------------------------
  * 2. BARRA SUPERIOR
  * ------------------------------------------------------------------------ */
 .hud-topo {
@@ -111,28 +129,54 @@
 
 .card-sensor {
   flex: 1 1 0;
-  min-width: 8.5rem;
-  padding: 0.55rem 0.7rem;
+  min-width: 8.8rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--cor-borda);
   /* A borda esquerda é a faixa de status: lida de relance, sem precisar ler
    * o número. É o indicador mais importante do card. */
   border-left: 3px solid var(--cor-status, var(--cor-borda));
-  border-radius: var(--raio);
-  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
-  backdrop-filter: blur(6px);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--cor-superficie) 90%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+/* Em alarme, o card ganha um brilho na cor do status: a mudança é percebida
+ * pela visão periférica, sem o operador precisar varrer os seis cards. */
+.card-sensor.status-atencao,
+.card-sensor.status-critico {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35),
+              0 0 0 1px color-mix(in srgb, var(--cor-status) 45%, transparent),
+              0 0 18px color-mix(in srgb, var(--cor-status) 22%, transparent);
 }
 
 .card-topo {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.15rem;
+  gap: 0.45rem;
+  margin-bottom: 0.3rem;
 }
 
-.card-icone { font-size: 0.85rem; }
+/* O ícone fica numa pastilha arredondada tingida pela cor de status — é o
+ * que dá o acabamento de painel e reforça o alarme sem depender só do texto. */
+.card-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: 0 0 auto;
+  border-radius: 0.5rem;
+  color: var(--cor-status, var(--cor-texto-fraco));
+  background: color-mix(in srgb, var(--cor-status, var(--cor-borda)) 16%, transparent);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
 
 .card-nome {
   font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--cor-texto-fraco);
   white-space: nowrap;
   overflow: hidden;
@@ -148,9 +192,13 @@
 }
 
 .card-numero {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  /* Largura fixa por dígito: sem isso o número "dança" a cada atualização. */
+  font-variant-numeric: tabular-nums;
   color: var(--cor-status, var(--cor-texto));
+  transition: color 0.2s ease;
 }
 
 .card-unidade {
@@ -192,12 +240,14 @@
 
 .bt-fechar {
   float: right;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--raio);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
   color: var(--cor-texto-fraco);
-  font-size: 1rem;
-  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .bt-fechar:hover {
@@ -260,12 +310,16 @@
 }
 
 .ficha-risco strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   color: var(--cor-critico);
   margin-bottom: 0.25rem;
 }
+
+.ficha-risco strong .icone { width: 0.9rem; height: 0.9rem; }
 
 .ficha-risco p {
   margin: 0;
@@ -327,24 +381,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   /* Mínimo de 44 px de altura: a interação é por dedo, não por mouse. */
   min-height: 44px;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--cor-superficie) 92%, transparent);
   color: var(--cor-texto);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease,
+              background-color 0.15s ease;
 }
 
-#hud .bt:hover { border-color: var(--cor-destaque); }
+#hud .bt:hover {
+  border-color: var(--cor-destaque);
+  background: color-mix(in srgb, var(--cor-destaque) 10%, var(--cor-superficie));
+}
+
+#hud .bt:active { transform: translateY(1px); }
 
 #hud .bt.ativo {
   border-color: var(--cor-destaque);
   color: var(--cor-destaque);
+  background: color-mix(in srgb, var(--cor-destaque) 14%, var(--cor-superficie));
 }
 
 #hud .bt-secundario { color: var(--cor-texto-fraco); }

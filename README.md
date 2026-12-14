@@ -13,7 +13,11 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 |---|---|
 | **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
 | **Aplicação (Vercel)** | _(preencher após publicação)_ |
-| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
+
+> ⚠️ **O link da aplicação ainda precisa ser preenchido.** O projeto não foi
+> publicado na Vercel até agora — assim que o deploy sair, substitua o texto
+> acima pela URL. Os dois primeiros links são obrigatórios na entrega.
 
 ---
 
@@ -74,6 +78,7 @@ flowchart LR
 | **JavaScript** | ES5/ES6 | Simulação de telemetria, câmera orbital, fichas técnicas e reatividade do HUD |
 | **A-Frame** | `1.5.0` | Renderização WebGL/3D declarativa e componentes customizados |
 | **AR.js** | `3.4` | Rastreamento de marcador Hiro via câmera diretamente no navegador |
+| **Lucide** | `1.91` | Conjunto de ícones do HUD (licença ISC), com os traçados SVG embutidos no código para não depender de CDN |
 
 ---
 
@@ -115,13 +120,35 @@ flowchart LR
 
 ## 📸 Capturas de tela
 
-> _(Salvar as imagens em `docs/capturas/` após a publicação na Vercel e atualizar os caminhos abaixo.)_
+### Página inicial
 
-| Tela | Tablet | Desktop |
-|---|---|---|
-| **Página inicial (`index.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
-| **Realidade Aumentada (`ar.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
-| **Modo 3D (`visualizador.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
+![Página inicial do projeto](docs/capturas/pagina-inicial.png)
+
+### HUD de monitoramento
+
+Os seis sensores em operação normal, com minigráficos e limiares de alarme.
+
+![HUD de monitoramento em operação normal](docs/capturas/hud-operacao-normal.png)
+
+### Ficha técnica por componente
+
+Ao tocar numa peça do motor, o painel abre com função, dados de engenharia,
+orientação de manutenção e o alerta de segurança da norma aplicável.
+
+![Painel de ficha técnica da caixa de ligação](docs/capturas/ficha-tecnica.png)
+
+### Vista explodida
+
+![Motor em vista explodida](docs/capturas/vista-explodida.png)
+
+### Equipe e referências
+
+![Página de equipe e referências normativas](docs/capturas/equipe-referencias.png)
+
+> As capturas do HUD foram feitas no modo sem câmera, para mostrar a interface
+> com nitidez. A captura da tela de Realidade Aumentada com o vídeo da câmera
+> precisa ser feita no tablet, e ainda está pendente — assim como a do modo 3D,
+> que depende de `visualizador.html` ficar pronto.
 
 ---
 
