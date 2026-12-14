@@ -26,7 +26,10 @@ export const CATALOGO_MODELOS = [
       'Motor de indução trifásico industrial convertido de CAD para malha GLB, com carcaça aletada, caixa de ligação e eixo de acionamento.',
     escala3D: 1.85,
     escalaAR: 1.05,
-    rotacaoInicial: { x: 0, y: 0, z: 0 }
+    // O arquivo veio de CAD, que trabalha com Z para cima; o glTF usa Y.
+    // Sem esta correção o motor aparece apoiado na tampa, em vez de deitado
+    // sobre os pés. Valor em radianos, como espera Object3D.rotation.set().
+    rotacaoInicial: { x: -Math.PI / 2, y: 0, z: 0 }
   }
 ];
 

@@ -43,6 +43,20 @@
   z-index: 10;
   pointer-events: none;
   font-family: var(--fonte-sans);
+
+  /* Margens internas do HUD.
+   * Na tela de AR o HUD tem o palco inteiro e estas margens são zero. No
+   * visualizador 3D ele divide o espaço com a barra de modo (em cima) e a
+   * de ferramentas (embaixo): reservar esse espaço aqui evita que o selo de
+   * status imprima por cima dos controles daquela tela. */
+  --hud-margem-topo: 0px;
+  --hud-margem-base: 0px;
+}
+
+/* O visualizador tem chrome próprio acima e abaixo do palco. */
+.tela-visualizador #hud {
+  --hud-margem-topo: 3.1rem;
+  --hud-margem-base: 3.6rem;
 }
 
 #hud .bt,
@@ -75,7 +89,7 @@
  * ------------------------------------------------------------------------ */
 .hud-topo {
   position: absolute;
-  top: 0;
+  top: var(--hud-margem-topo);
   left: 0;
   right: 0;
   display: flex;
@@ -116,7 +130,7 @@
  * ------------------------------------------------------------------------ */
 .painel-sensores {
   position: absolute;
-  top: 3.6rem;
+  top: calc(var(--hud-margem-topo) + 3.6rem);
   left: var(--espaco);
   right: var(--espaco);
   display: flex;
@@ -129,7 +143,10 @@
 
 .card-sensor {
   flex: 1 1 0;
-  min-width: 8.8rem;
+  /* Encolhem para caber seis na largura disponivel; abaixo de 820 px
+   * voltam a ter largura minima e a faixa passa a rolar. */
+  min-width: 0;
+  overflow: hidden;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--cor-borda);
   /* A borda esquerda é a faixa de status: lida de relance, sem precisar ler
@@ -226,9 +243,9 @@
  * ------------------------------------------------------------------------ */
 .painel-ficha {
   position: absolute;
-  top: 3.6rem;
+  top: calc(var(--hud-margem-topo) + 3.6rem);
   right: var(--espaco);
-  bottom: 4.2rem;
+  bottom: calc(var(--hud-margem-base) + 4.2rem);
   width: min(23rem, 42vw);
   padding: var(--espaco);
   overflow-y: auto;
@@ -333,7 +350,7 @@
 .log-eventos {
   position: absolute;
   left: var(--espaco);
-  bottom: 4.2rem;
+  bottom: calc(var(--hud-margem-base) + 4.2rem);
   width: min(30rem, 52vw);
   max-height: 8.5rem;
   overflow-y: auto;
@@ -366,7 +383,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--hud-margem-base);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -419,7 +436,7 @@
 .dica-marcador {
   position: absolute;
   left: 50%;
-  top: 10.5rem;
+  top: calc(var(--hud-margem-topo) + 10.5rem);
   transform: translateX(-50%);
   padding: 0.55rem 1rem;
   border: 1px solid var(--cor-borda);
@@ -450,9 +467,9 @@
  * ------------------------------------------------------------------------ */
 .barra-pecas {
   position: absolute;
-  top: 3.6rem;
+  top: calc(var(--hud-margem-topo) + 3.6rem);
   left: var(--espaco);
-  bottom: 4.2rem;
+  bottom: calc(var(--hud-margem-base) + 4.2rem);
   width: 13rem;
   overflow-y: auto;
   padding: 0.6rem;
