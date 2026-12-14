@@ -1,7 +1,9 @@
 # Gêmeo Digital em Realidade Aumentada — Motor Industrial
 
 > [!NOTE]
-> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests e a publicação na Vercel, basta preencher o link do site publicado, inserir as imagens em `docs/capturas/` e incorporar os resumos individuais restantes de `docs/parte-*.md`.
+> **Status:** aplicação publicada e documentação consolidada. Pendências:
+> o modo 3D (`visualizador.html`), a captura da tela de Realidade Aumentada
+> feita no tablet, e os resumos individuais restantes em `docs/parte-*.md`.
 
 Protótipo **WebAR** de visualização e monitoramento de um motor de indução trifásico industrial, desenvolvido na Unidade Curricular de **Realidade Virtual aplicada à Simulação Industrial** — **Turma MA77**.
 
