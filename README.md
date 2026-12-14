@@ -101,13 +101,13 @@ flowchart LR
 
 ## 👥 Equipe e divisão de tarefas
 
-| Integrante | Responsabilidade | Relatório individual |
-|---|---|---|
-| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, integração de PRs e GitHub Pages | [`docs/parte-brian.md`](docs/parte-brian.md) |
-| **Augusto Pedroti Dantas** | Interface de monitoramento (cards, gráficos, alarmes e painel de ficha técnica) | [`docs/parte-augusto.md`](docs/parte-augusto.md) |
-| **Adriel Soares** | Modo 3D sem câmera e controle de câmera orbital | [`docs/parte-adriel.md`](docs/parte-adriel.md) |
-| **André Matteussi** | Base de dados técnica das peças e referências normativas | [`docs/parte-andre.md`](docs/parte-andre.md) |
-| **Bruno Rafael Varela Nunes** | Identidade visual, página inicial e documentação final | [`docs/parte-bruno.md`](docs/parte-bruno.md) |
+| Integrante | Responsabilidade | Branch sugerida (Conventional Branch) | Relatório individual |
+|---|---|---|---|
+| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, integração de PRs e GitHub Pages | `feat/motor-3d-telemetria-ar` | [`docs/parte-brian.md`](docs/parte-brian.md) |
+| **Augusto Pedroti Dantas** | Interface de monitoramento (cards, gráficos, alarmes e painel de ficha técnica) | `feat/interface-hud-monitoramento` | [`docs/parte-augusto.md`](docs/parte-augusto.md) |
+| **Adriel Soares** | Modo 3D sem câmera e controle de câmera orbital | `feat/visualizador-3d-orbita` | [`docs/parte-adriel.md`](docs/parte-adriel.md) |
+| **André Matteussi** | Base de dados técnica das peças e referências normativas | `feat/fichas-tecnicas-e-sobre` | [`docs/parte-andre.md`](docs/parte-andre.md) |
+| **Bruno Rafael Varela Nunes** | Identidade visual, página inicial e documentação final | `feat/identidade-visual-home` · `docs/readme-e-relatorio` | [`docs/parte-bruno.md`](docs/parte-bruno.md) |
 
 ---
 
