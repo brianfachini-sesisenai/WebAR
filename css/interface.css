@@ -3,41 +3,471 @@
  * -----------------------------------------------------------------------------
  *  RESPONSÁVEL: Augusto Pedroti Dantas
  *
- *  OBJETIVO
- *  Estilizar tudo que fica sobreposto à cena 3D nas telas ar.html e
+ *  Estiliza tudo que fica sobreposto à cena 3D, nas telas ar.html e
  *  visualizador.html.
  *
- *  TAREFAS
- *    [ ] Layout base: a cena ocupa a tela inteira (position: fixed; inset: 0) e
- *        o HUD vem por cima com z-index maior
- *    [ ] pointer-events: none nos contêineres do HUD, para o clique "passar"
- *        até o modelo 3D; reativar com pointer-events: auto só nos botões e no
- *        painel de ficha. Sem isso, não dá para tocar nas peças.
- *    [ ] .card-sensor — borda colorida por status, ícone, valor em destaque,
- *        unidade menor e o limiar de alarme no rodapé
- *    [ ] .grafico — dimensionar o canvas do minigráfico
- *    [ ] .selo — selo de status geral, bem visível
- *    [ ] .painel-ficha — painel lateral, com o bloco de risco destacado em
- *        vermelho (é requisito de segurança: NR-10 e NR-12)
- *    [ ] .log-eventos — lista em fonte monoespaçada, com rolagem
- *    [ ] .bt — botões, incluindo o estado .ativo
- *    [ ] Legibilidade sobre o vídeo da câmera: fundo semitransparente com
- *        backdrop-filter: blur() resolve bem
- *    [ ] ⚠️ PROJETE PARA TABLET EM PAISAGEM (~1024 px ou mais) — é o aparelho
- *        que será usado na apresentação. Com essa tela, o HUD inteiro cabe de
- *        uma vez: cards, painel de ficha e log convivem sem rolagem e sem
- *        esconder informação atrás de menu.
- *    [ ] Alvos de toque com no mínimo 44 px: a interação é por dedo, não mouse
- *    [ ] Degradar para telas menores depois que o tablet estiver bom: no
- *        celular em pé, os cards rolam na horizontal e a ficha ocupa a tela
+ *  ALVO: tablet Android em paisagem (~1024 px), que é o aparelho da
+ *  apresentação. Nessa largura o HUD inteiro cabe de uma vez: cards no topo,
+ *  ficha à direita, log e comandos embaixo, sem rolagem e sem esconder nada
+ *  atrás de menu. Telas menores são tratadas no fim do arquivo.
  *
- *  ⚠️ Não escreva cor em hexadecimal. Use as variáveis de css/base.css.
- *
- *  ⚠️ Todo o HUD vive dentro de #hud, que na tela de AR vira o DOM overlay da
- *     sessão imersiva. Estilize a partir dele (#hud .card-sensor { … }) e não
- *     posicione nada em relação ao <body>. Ver docs/contratos.md, seção 6.
- *     A classe status-* que o seu JS aplica no card já define --cor-status com
- *     a cor certa, então basta usar var(--cor-status) na borda e no texto.
+ *  ⚠️ Nenhuma cor em hexadecimal: tudo vem das variáveis de css/base.css.
+ *     As classes .status-* definem --cor-status, e é ela que pinta borda,
+ *     texto e gráfico de cada card conforme o alarme.
  * ========================================================================== */
 
-/* TODO (Augusto): escrever a partir daqui. */
+/* ---------------------------------------------------------------------------
+ * 1. ESTRUTURA — cena em tela cheia, HUD por cima
+ * ------------------------------------------------------------------------ */
+.tela-ar,
+.tela-3d {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.tela-ar a-scene,
+.tela-3d a-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Todo o HUD vive dentro deste contêiner único.
+ * pointer-events: none deixa o clique atravessar até o modelo 3D; cada
+ * elemento interativo reativa o ponteiro individualmente. Sem isso, o HUD
+ * cobriria a cena e tocar nas peças ficaria impossível. */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--fonte-sans);
+}
+
+#hud .bt,
+#hud .bt-fechar,
+#hud .painel-ficha,
+#hud .card-sensor {
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. BARRA SUPERIOR
+ * ------------------------------------------------------------------------ */
+.hud-topo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco);
+  padding: 0.6rem var(--espaco);
+  background: color-mix(in srgb, var(--cor-fundo) 80%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.hud-identificacao {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hud-tag {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--cor-destaque);
+  letter-spacing: 0.03em;
+}
+
+.hud-local {
+  font-size: 0.78rem;
+  color: var(--cor-texto-fraco);
+}
+
+/* O selo base vem de base.css; aqui só o comportamento na barra. */
+#selo-status {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. CARDS DE SENSOR
+ * ------------------------------------------------------------------------ */
+.painel-sensores {
+  position: absolute;
+  top: 3.6rem;
+  left: var(--espaco);
+  right: var(--espaco);
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;            /* a rolagem existe, mas discreta */
+}
+
+.painel-sensores::-webkit-scrollbar { display: none; }
+
+.card-sensor {
+  flex: 1 1 0;
+  min-width: 8.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--cor-borda);
+  /* A borda esquerda é a faixa de status: lida de relance, sem precisar ler
+   * o número. É o indicador mais importante do card. */
+  border-left: 3px solid var(--cor-status, var(--cor-borda));
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.card-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.15rem;
+}
+
+.card-icone { font-size: 0.85rem; }
+
+.card-nome {
+  font-size: 0.7rem;
+  color: var(--cor-texto-fraco);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-valor {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.card-numero {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--cor-status, var(--cor-texto));
+}
+
+.card-unidade {
+  font-size: 0.72rem;
+  color: var(--cor-texto-fraco);
+}
+
+/* O canvas é desenhado em alta resolução pelo JS; aqui vai o tamanho em CSS. */
+.card-grafico {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0.2rem 0 0.1rem;
+  color: var(--cor-status, var(--cor-texto-fraco));
+}
+
+.card-limiar {
+  font-size: 0.63rem;
+  color: var(--cor-texto-fraco);
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. PAINEL DE FICHA TÉCNICA
+ * ------------------------------------------------------------------------ */
+.painel-ficha {
+  position: absolute;
+  top: 3.6rem;
+  right: var(--espaco);
+  bottom: 4.2rem;
+  width: min(23rem, 42vw);
+  padding: var(--espaco);
+  overflow-y: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-superficie) 95%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.bt-fechar {
+  float: right;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--raio);
+  color: var(--cor-texto-fraco);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.bt-fechar:hover {
+  background: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.ficha-titulo {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+  padding-right: 2rem;
+  color: var(--cor-destaque);
+}
+
+.ficha-funcao,
+.ficha-texto {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  margin-bottom: 0.6rem;
+}
+
+.ficha-secao {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--cor-texto-fraco);
+  margin: 0.9rem 0 0.35rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Lista de dados em duas colunas: rótulo à esquerda, valor à direita. */
+.ficha-dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  font-size: 0.78rem;
+  margin: 0;
+}
+
+.ficha-dados dt {
+  color: var(--cor-texto-fraco);
+  white-space: nowrap;
+}
+
+.ficha-dados dd {
+  margin: 0;
+  text-align: right;
+  color: var(--cor-texto);
+}
+
+/* Bloco de risco: destaque forte, porque é informação de segurança (NR-10/12). */
+.ficha-risco {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.7rem;
+  border-left: 3px solid var(--cor-critico);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-critico) 12%, transparent);
+}
+
+.ficha-risco strong {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--cor-critico);
+  margin-bottom: 0.25rem;
+}
+
+.ficha-risco p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. LOG DE EVENTOS
+ * ------------------------------------------------------------------------ */
+.log-eventos {
+  position: absolute;
+  left: var(--espaco);
+  bottom: 4.2rem;
+  width: min(30rem, 52vw);
+  max-height: 8.5rem;
+  overflow-y: auto;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-fundo) 72%, transparent);
+  backdrop-filter: blur(6px);
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.log-linha {
+  margin: 0;
+  color: var(--cor-status, var(--cor-texto-fraco));
+}
+
+.log-hora {
+  color: var(--cor-texto-fraco);
+  margin-right: 0.3rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. BARRA DE COMANDOS
+ * Definimos .bt aqui porque o .bt do home.css só é carregado nas páginas de
+ * conteúdo — as telas de AR e 3D carregam apenas base.css e este arquivo.
+ * ------------------------------------------------------------------------ */
+.barra-comandos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  background: color-mix(in srgb, var(--cor-fundo) 85%, transparent);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid var(--cor-borda);
+}
+
+#hud .bt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Mínimo de 44 px de altura: a interação é por dedo, não por mouse. */
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+#hud .bt:hover { border-color: var(--cor-destaque); }
+
+#hud .bt.ativo {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+}
+
+#hud .bt-secundario { color: var(--cor-texto-fraco); }
+
+/* ---------------------------------------------------------------------------
+ * 7. DICAS E AVISOS
+ * ------------------------------------------------------------------------ */
+/* Fica logo abaixo dos cards, e não no rodapé: ali embaixo ela disputava
+ * espaço com o log de eventos e com a barra de comandos. */
+.dica-marcador {
+  position: absolute;
+  left: 50%;
+  top: 10.5rem;
+  transform: translateX(-50%);
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-fundo) 85%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--cor-texto);
+}
+
+.aviso-bloqueio {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: var(--espaco);
+  text-align: center;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. LISTA LATERAL DE PEÇAS (modo 3D)
+ * ------------------------------------------------------------------------ */
+.barra-pecas {
+  position: absolute;
+  top: 3.6rem;
+  left: var(--espaco);
+  bottom: 4.2rem;
+  width: 13rem;
+  overflow-y: auto;
+  padding: 0.6rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-superficie) 90%, transparent);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.titulo-lateral {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--cor-texto-fraco);
+  margin-bottom: 0.4rem;
+}
+
+.lista-pecas { list-style: none; margin: 0; padding: 0; }
+
+.item-peca {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--raio);
+  text-align: left;
+  font-size: 0.76rem;
+  color: var(--cor-texto-fraco);
+}
+
+.item-peca:hover,
+.item-peca.ativo {
+  background: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. UTILITÁRIOS
+ * .oculto e .piscar não existem no base.css, então ficam definidos aqui.
+ * ------------------------------------------------------------------------ */
+.oculto { display: none !important; }
+
+.piscar { animation: piscar 1s ease-in-out infinite; }
+
+@keyframes piscar {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piscar { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * 10. TELAS MENORES
+ * O alvo é o tablet em paisagem; abaixo disso, o HUD se reorganiza para não
+ * cobrir a cena: a ficha passa a ocupar a tela e o log encolhe.
+ * ------------------------------------------------------------------------ */
+@media (max-width: 820px) {
+  .painel-ficha {
+    left: var(--espaco);
+    width: auto;
+  }
+
+  .log-eventos {
+    width: auto;
+    right: var(--espaco);
+    max-height: 5rem;
+  }
+
+  .card-sensor { min-width: 7.5rem; }
+  .card-numero { font-size: 1.2rem; }
+  .barra-pecas { width: 10rem; }
+}
+
+@media (max-width: 560px) {
+  .log-eventos { display: none; }   /* prioridade é ver os sensores */
+  .painel-sensores { top: 3.4rem; }
+}
