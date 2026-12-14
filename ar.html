@@ -57,10 +57,9 @@
       cursor="rayOrigin: mouse"
       raycaster="objects: .clicavel">
 
-    <a-assets>
-      <!-- Descomente quando o modelo do Adriel estiver em assets/motor.glb
-      <a-asset-item id="modeloMotor" src="assets/motor.glb"></a-asset-item>
-      -->
+    <a-assets timeout="20000">
+      <!-- Modelo do fabricante, convertido de CAD pelo Adriel. -->
+      <a-asset-item id="modeloMotor" src="3D/ImageToStl.com_132S_LEFT.glb"></a-asset-item>
     </a-assets>
 
     <!-- Iluminação: ambiente suave mais uma direcional, para dar volume -->
@@ -69,8 +68,9 @@
 
     <!-- Tudo dentro do marcador só aparece quando ele é reconhecido -->
     <a-marker id="marcador" preset="hiro" smooth="true" smoothCount="8" smoothTolerance="0.01">
-      <!-- Para usar o .glb:  motor-industrial="src: #modeloMotor" -->
-      <a-entity motor-industrial
+      <!-- src aponta o modelo do fabricante; o botão "Modelo" do HUD alterna
+           entre ele e o modelo didático gerado por código. -->
+      <a-entity motor-industrial="src: #modeloMotor"
                 position="0 0.30 0"
                 rotation="0 -25 0"></a-entity>
     </a-marker>
@@ -113,6 +113,7 @@
       <button id="bt-motor"    class="bt" data-icone="play"><span>Ligar motor</span></button>
       <button id="bt-falha"    class="bt" data-icone="triangle-alert"><span>Injetar falha</span></button>
       <button id="bt-explodir" class="bt" data-icone="maximize-2"><span>Vista explodida</span></button>
+      <button id="bt-modelo"   class="bt" data-icone="boxes"><span>Modelo: fabricante</span></button>
       <button id="bt-reset"    class="bt" data-icone="rotate-ccw"><span>Reset</span></button>
       <a href="index.html" class="bt bt-secundario" data-icone="arrow-left"><span>Início</span></a>
     </nav>
