@@ -32,7 +32,10 @@ function listarHtml() {
 }
 
 for (const arquivo of listarHtml()) {
-  const conteudo = readFileSync(arquivo, 'utf8');
+  // Remove os comentários HTML antes de procurar referências. Caminho dentro
+  // de comentário é código desligado — por exemplo um <a-asset-item> que só
+  // será usado quando o arquivo existir. Acusar isso seria falso positivo.
+  const conteudo = readFileSync(arquivo, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   const base = dirname(arquivo);
 
   for (const [, valorBruto] of conteudo.matchAll(ATRIBUTO)) {
