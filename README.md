@@ -15,7 +15,7 @@ Protótipo **WebAR** de visualização e monitoramento de um motor de indução 
 | **Aplicação (Vercel)** | https://webar-tawny.vercel.app/ |
 | **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/api.md`](docs/api.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
 
-> A aplicação é publicada na **Vercel**, e não no GitHub Pages, porque o Pages
+> A aplicação é publicada no **Vercel**, e não no GitHub Pages, porque o Pages
 > serve apenas arquivos estáticos e não executa a API de telemetria em `/api`.
 
 ---
@@ -66,9 +66,9 @@ flowchart LR
 
 | Requisito do marcador Hiro | Especificação |
 |---|---|
-| **Exibição** | Na tela de um segundo aparelho, com brilho reduzido |
-| **Tamanho mínimo** | 8 × 8 cm na tela |
-| **Integridade** | Imagem inteira, com a borda preta completa e margem branca em volta |
+| **Exibição** | Tela secundária (celular ou notebook) com brilho reduzido, sem reflexo |
+| **Enquadramento** | Distância aproximada de 30 cm da câmera do tablet |
+| **Integridade** | Borda preta completa e visível, sem cortes ou obstruções |
 
 ---
 
@@ -101,10 +101,9 @@ flowchart LR
 | [`js/orbita.js`](js/orbita.js) | Adriel | Controle de câmera orbital no modo 3D |
 | [`js/fichas.js`](js/fichas.js) | André | Dados de placa do motor e fichas técnicas das 10 peças |
 | [`js/app-ar.js`](js/app-ar.js) | Brian | Detecção do marcador, tratamento de erro de câmera e aviso HTTPS |
-| [`api/leituras.js`](api/leituras.js) | Brian | Função serverless da API de telemetria (ver [`docs/api.md`](docs/api.md)) |
-| [`vercel.json`](vercel.json) | Brian | Configuração de deploy e cabeçalhos da Vercel |
-| `.github/workflows/ci.yml` | Brian | CI: valida nome de branch, sintaxe e contratos a cada Pull Request |
-| [`assets/marcador-hiro.png`](assets/marcador-hiro.png) | — | Marcador Hiro oficial, exibido na tela de um segundo aparelho |
+| [`api/leituras.js`](api/leituras.js) | Brian | Função serverless de telemetria hospedada na Vercel |
+| [`vercel.json`](vercel.json) | Brian | Configuração de deploy e rotas na Vercel |
+| [`assets/marcador-hiro.png`](assets/marcador-hiro.png) | — | Marcador Hiro oficial para exibição em tela secundária |
 | [`assets/favicon.svg`](assets/favicon.svg) | Bruno | Ícone vetorial da aplicação |
 
 ---
@@ -113,7 +112,7 @@ flowchart LR
 
 | Integrante | Responsabilidade | Branch (Conventional Branch) | Relatório individual |
 |---|---|---|---|
-| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, API, integração de PRs e deploy na Vercel | `feat/motor-3d-telemetria-ar` · `feat/api-telemetria` | [`docs/parte-brian.md`](docs/parte-brian.md) |
+| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, API, integração de PRs e deploy na Vercel | `feat/motor-3d-telemetria-ar` | [`docs/parte-brian.md`](docs/parte-brian.md) |
 | **Augusto Pedroti Dantas** | Interface de monitoramento (cards, gráficos, alarmes e painel de ficha técnica) | `feat/interface-hud-monitoramento` | [`docs/parte-augusto.md`](docs/parte-augusto.md) |
 | **Adriel Soares** | Modo 3D sem câmera e controle de câmera orbital | `feat/visualizador-3d-orbita` | [`docs/parte-adriel.md`](docs/parte-adriel.md) |
 | **André Matteussi** | Base de dados técnica das peças e referências normativas | `feat/fichas-tecnicas` · `feat/pagina-sobre` · `docs/relatorio-base-tecnica` | [`docs/parte-andre.md`](docs/parte-andre.md) |
@@ -123,7 +122,7 @@ flowchart LR
 
 ## 📸 Capturas de tela
 
-> _(Salvar as imagens em `docs/capturas/` após a publicação e atualizar os caminhos abaixo.)_
+> _(Salvar as imagens em `docs/capturas/` após a publicação na Vercel e atualizar os caminhos abaixo.)_
 
 | Tela | Tablet | Desktop |
 |---|---|---|
