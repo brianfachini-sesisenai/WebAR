@@ -20,6 +20,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/interface.css">
   <link rel="stylesheet" href="css/visualizacao.css">
 
   <!-- Import Map para Three.js 0.164.0 e AR.js 3.4.7 (ES Modules) -->
@@ -125,10 +126,23 @@
           </div>
         </section>
 
+        <!-- Lista de componentes do motor (contrato #lista-pecas) -->
+        <section class="bloco-sidebar" aria-labelledby="titulo-pecas">
+          <h2 class="bloco-titulo" id="titulo-pecas">Componentes do motor</h2>
+          <ul id="lista-pecas" class="lista-pecas lista-pecas-sidebar" aria-label="Selecionar peça para ver ficha técnica"></ul>
+        </section>
+
         <!-- Marcador Hiro e utilitários -->
         <section class="bloco-sidebar" aria-labelledby="titulo-acoes">
           <h2 class="bloco-titulo" id="titulo-acoes">Ações rápidas</h2>
           <div class="acoes-sidebar">
+            <button type="button" class="bt-acao" id="btn-toggle-hud" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+              </svg>
+              <span>Exibir telemetria (HUD)</span>
+            </button>
+
             <button type="button" class="bt-acao" id="btn-reset-visao">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -202,9 +216,38 @@
         </div>
 
         <div class="barra-topo-dir">
+          <button type="button" class="bt-hud-topo" id="btn-hud-topo" aria-pressed="false" title="Exibir ou ocultar sensores de telemetria">
+            Telemetria
+          </button>
           <span class="badge-ativo mono" id="badge-modelo-ativo">IEC 132S · GLB</span>
         </div>
       </header>
+
+      <!-- =====================================================================
+           HUD DE TELEMETRIA E FICHAS TÉCNICAS (contrato docs/contratos.md §6)
+           Mantém todos os IDs obrigatórios dentro de #hud para integração
+           com js/telemetria.js e js/interface.js.
+      ====================================================================== -->
+      <div id="hud" class="hud-visualizador hud-recolhido">
+        <div class="hud-topo-selo">
+          <div id="selo-status" class="selo status-parado">MOTOR PARADO</div>
+        </div>
+
+        <section id="painel-sensores" class="painel-sensores" aria-label="Sensores de telemetria"></section>
+
+        <aside id="painel-ficha" class="painel-ficha oculto" aria-label="Ficha técnica da peça selecionada">
+          <button type="button" id="bt-fechar-ficha" class="bt-fechar" aria-label="Fechar ficha técnica">✕</button>
+        </aside>
+
+        <section id="log-eventos" class="log-eventos" aria-label="Log de eventos e alarmes"></section>
+
+        <nav class="barra-comandos" aria-label="Comandos de telemetria do motor">
+          <button type="button" id="bt-motor" class="bt">▶ Ligar motor</button>
+          <button type="button" id="bt-falha" class="bt">⚠ Injetar falha</button>
+          <button type="button" id="bt-explodir" class="bt">⛶ Malha / Explodir</button>
+          <button type="button" id="bt-reset" class="bt">⟲ Reset</button>
+        </nav>
+      </div>
 
       <!-- VIEWPORT MODO 3D -->
       <section class="viewport viewport-3d" id="viewport-3d" aria-label="Cena tridimensional interativa">
@@ -393,8 +436,10 @@
     </div>
   </div>
 
-  <!-- Dados técnicos existentes no repositório (read-only) -->
+  <!-- Ordem obrigatória de carregamento dos módulos compartilhados (docs/contratos.md §5) -->
   <script src="js/fichas.js"></script>
+  <script src="js/telemetria.js"></script>
+  <script src="js/interface.js"></script>
 
   <!-- Aplicação principal do visualizador 3D + WebAR -->
   <script type="module" src="js/main.js"></script>

@@ -23,6 +23,8 @@ const estado = {
   autoRotacao: false,
   wireframe: false,
   pisoVisivel: true,
+  hudAberto: false,
+  pecaSelecionada: null,
   ultimaAcaoErro: null
 };
 
@@ -48,6 +50,12 @@ const dom = {
 
   btnResetVisao: document.getElementById('btn-reset-visao'),
   btnAbrirMarcador: document.getElementById('btn-abrir-marcador'),
+  btnToggleHud: document.getElementById('btn-toggle-hud'),
+  btnHudTopo: document.getElementById('btn-hud-topo'),
+  listaPecas: document.getElementById('lista-pecas'),
+  hud: document.getElementById('hud'),
+  btExplodirHud: document.getElementById('bt-explodir'),
+  btResetHud: document.getElementById('bt-reset'),
   guiaGestos3D: document.getElementById('guia-gestos-3d'),
   guiaGestosAR: document.getElementById('guia-gestos-ar'),
 
@@ -144,6 +152,69 @@ function definirDrawerAberto(aberto) {
 
 function definirModalMarcador(aberto) {
   dom.modalMarcador.classList.toggle('oculto', !aberto);
+}
+
+function definirHudAberto(aberto) {
+  estado.hudAberto = Boolean(aberto);
+  dom.hud?.classList.toggle('hud-recolhido', !estado.hudAberto);
+  document.body.classList.toggle('hud-aberto', estado.hudAberto);
+  dom.btnToggleHud?.setAttribute('aria-pressed', String(estado.hudAberto));
+  dom.btnHudTopo?.setAttribute('aria-pressed', String(estado.hudAberto));
+
+  const textoBtn = dom.btnToggleHud?.querySelector('span');
+  if (textoBtn) {
+    textoBtn.textContent = estado.hudAberto
+      ? 'Ocultar telemetria (HUD)'
+      : 'Exibir telemetria (HUD)';
+  }
+
+  // Dispara resize para o interface.js redimensionar os minigráficos dos sensores
+  if (estado.hudAberto) {
+    window.dispatchEvent(new Event('resize'));
+  }
+}
+
+function renderizarListaPecas() {
+  if (!dom.listaPecas || typeof window.MOTOR === 'undefined' || !window.MOTOR?.pecas) {
+    return;
+  }
+
+  dom.listaPecas.innerHTML = '';
+
+  for (const [chave, ficha] of Object.entries(window.MOTOR.pecas)) {
+    const li = document.createElement('li');
+    const bt = document.createElement('button');
+    bt.type = 'button';
+    bt.className = 'item-peca';
+    bt.dataset.peca = chave;
+    bt.textContent = ficha.nome || chave;
+
+    bt.addEventListener('click', () => {
+      selecionarPeca(chave);
+      definirDrawerAberto(false);
+    });
+
+    li.appendChild(bt);
+    dom.listaPecas.appendChild(li);
+  }
+}
+
+function selecionarPeca(chave) {
+  estado.pecaSelecionada = chave;
+  dom.listaPecas?.querySelectorAll('.item-peca').forEach((bt) => {
+    bt.classList.toggle('ativo', bt.dataset.peca === chave);
+  });
+
+  if (typeof window.Interface !== 'undefined' && typeof window.Interface.abrirFicha === 'function') {
+    window.Interface.abrirFicha(chave);
+  }
+}
+
+function limparSelecaoPeca() {
+  estado.pecaSelecionada = null;
+  dom.listaPecas?.querySelectorAll('.item-peca.ativo').forEach((bt) => {
+    bt.classList.remove('ativo');
+  });
 }
 
 function atualizarStatusRastreamentoAR(rastreado) {
@@ -426,6 +497,35 @@ function registrarEventos() {
   dom.btnReset3D.addEventListener('click', restaurarVisualizacaoInicial);
   dom.navMobileReset.addEventListener('click', restaurarVisualizacaoInicial);
 
+  // Integração com o HUD compartilhado (#hud, #bt-explodir, #bt-reset)
+  dom.btnToggleHud?.addEventListener('click', () => {
+    definirHudAberto(!estado.hudAberto);
+    definirDrawerAberto(false);
+  });
+  dom.btnHudTopo?.addEventListener('click', () => definirHudAberto(!estado.hudAberto));
+
+  dom.btExplodirHud?.addEventListener('click', () => {
+    estado.wireframe = !estado.wireframe;
+    dom.btnWireframe.setAttribute('aria-pressed', String(estado.wireframe));
+    dom.btExplodirHud.classList.toggle('ativo', estado.wireframe);
+    viewer3D?.aplicarWireframe(estado.wireframe);
+  });
+
+  dom.btResetHud?.addEventListener('click', () => {
+    estado.wireframe = false;
+    dom.btnWireframe.setAttribute('aria-pressed', 'false');
+    viewer3D?.aplicarWireframe(false);
+    limparSelecaoPeca();
+    restaurarVisualizacaoInicial();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (event.target?.id === 'bt-fechar-ficha') {
+      limparSelecaoPeca();
+    }
+  });
+  document.addEventListener('peca:limpa', limparSelecaoPeca);
+
   // Controles flutuantes do modo 3D
   dom.btnZoomIn.addEventListener('click', () => viewer3D?.aproximar());
   dom.btnZoomOut.addEventListener('click', () => viewer3D?.afastar());
@@ -496,6 +596,7 @@ function registrarEventos() {
  * ------------------------------------------------------------------------ */
 function iniciar() {
   renderizarListaModelos();
+  renderizarListaPecas();
   atualizarDetalhesModelo(estado.modeloAtual);
   registrarEventos();
 
