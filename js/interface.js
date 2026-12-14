@@ -67,7 +67,11 @@ const ICONES = {
   'arrow-left':
     '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   x:
-    '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+    '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  boxes:
+    '<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/>',
+  layers:
+    '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>'
 };
 
 /**
@@ -447,6 +451,31 @@ const Interface = (function () {
         if (typeof Motor3D === 'undefined') return;
         const aberta = Motor3D.alternarExplodida();
         btExplodir.classList.toggle('ativo', aberta);
+      });
+    }
+
+    /* Alterna entre o modelo do fabricante (.glb) e o didático (por código).
+     * São complementares: o primeiro mostra como o motor é, o segundo mostra
+     * do que ele é feito — e só o didático tem as peças clicáveis. */
+    const btModelo = $('bt-modelo');
+    if (btModelo) {
+      btModelo.addEventListener('click', function () {
+        if (typeof Motor3D === 'undefined') return;
+
+        const modo = Motor3D.alternarModelo();
+        const didatico = modo === 'didatico';
+
+        definirBotao(btModelo, didatico ? 'layers' : 'boxes',
+                     didatico ? 'Modelo: didático' : 'Modelo: fabricante');
+        btModelo.classList.toggle('ativo', didatico);
+
+        fecharFicha();
+        const btEx = $('bt-explodir');
+        if (btEx) btEx.classList.remove('ativo');
+
+        registrarEvento(didatico
+          ? 'Modelo didático: 10 peças identificadas, com ficha técnica'
+          : 'Modelo do fabricante: malha convertida de CAD', 'normal');
       });
     }
 

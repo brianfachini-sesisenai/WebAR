@@ -117,18 +117,28 @@ const DIRECOES_EXPLOSAO = {
   placa:              { x:  0,    y:  0,   z:  1.5 }
 };
 
-/* Cores do modelo de reserva, por peça. */
+/* ---------------------------------------------------------------------------
+ * Cores do modelo didático.
+ *
+ * Cada peça tem uma cor própria, de propósito. Este modelo não compete em
+ * realismo com o do fabricante — ele existe para a pessoa ENXERGAR onde uma
+ * peça termina e a outra começa. Com tudo cinza, o motor lê como um bloco só
+ * e a lista de dez componentes não faz sentido visual.
+ *
+ * As cores seguem a convenção que já existe nos desenhos de manutenção:
+ * cobre para enrolamento, bronze para rolamento, aço claro para o eixo.
+ * ------------------------------------------------------------------------ */
 const CORES_RESERVA = {
-  carcaca:            '#37474f',
-  estator:            '#b87333',
-  rotor:              '#90a4ae',
-  eixo:               '#cfd8dc',
-  rolamentoDianteiro: '#a1887f',
-  rolamentoTraseiro:  '#a1887f',
-  ventoinha:          '#1c242b',
-  caixaLigacao:       '#37474f',
-  base:               '#263238',
-  placa:              '#b0bec5'
+  carcaca:            '#44606f',   // azul-aço, corpo principal
+  estator:            '#b87333',   // cobre do enrolamento
+  rotor:              '#8d9aa6',   // aço escuro
+  eixo:               '#dde4e9',   // aço polido
+  rolamentoDianteiro: '#d9a05b',   // bronze
+  rolamentoTraseiro:  '#d9a05b',   // bronze
+  ventoinha:          '#2f7d95',   // azul-petróleo
+  caixaLigacao:       '#5a7585',   // azul-aço mais claro
+  base:               '#2b3a44',   // grafite
+  placa:              '#e3e9ed'    // alumínio
 };
 
 /* ---------------------------------------------------------------------------
@@ -187,7 +197,11 @@ AFRAME.registerComponent('motor-industrial', {
     src:         { type: 'string',  default: '' },    // seletor do <a-asset-item>
     comprimento: { type: 'number',  default: 0.62 },  // tamanho final em metros
     girar:       { type: 'boolean', default: true },
-    clicavel:    { type: 'boolean', default: true }
+    clicavel:    { type: 'boolean', default: true },
+    // Correção de eixos do modelo importado (CAD costuma usar Z para cima).
+    rotacaoModelo: { type: 'vec3',  default: { x: -90, y: 0, z: 0 } },
+    // Cor aplicada ao modelo importado quando ele não traz textura própria.
+    corModelo:   { type: 'color',   default: '#5b7d8c' }
   },
 
   init: function () {
@@ -197,14 +211,55 @@ AFRAME.registerComponent('motor-industrial', {
     this.selecionada = null;
     this.anguloEixo  = 0;
     this.usandoReserva = false;
+    this.modoAtual   = null;          // 'fabricante' | 'didatico'
 
     window.__motorInstancia = this;
 
-    if (this.data.src) {
-      this.carregarModelo();
-    } else {
-      this.montarReserva();
+    this.trocarPara(this.data.src ? 'fabricante' : 'didatico');
+  },
+
+  /* -------------------------------------------------------------------
+   * Troca o modelo exibido sem recarregar a página.
+   *
+   *   'fabricante' → o .glb convertido do CAD: realista, mas com as malhas
+   *                  agrupadas em blocos, sem peças identificáveis
+   *   'didatico'   → o modelo gerado por código: menos bonito, porém com as
+   *                  10 peças separadas, clicáveis, coloridas, com vista
+   *                  explodida e cor térmica
+   *
+   * São complementares, e é por isso que a aplicação oferece os dois: um
+   * mostra como o equipamento é, o outro mostra do que ele é feito.
+   * ----------------------------------------------------------------- */
+  trocarPara: function (tipo) {
+    if (tipo === this.modoAtual) return this.modoAtual;
+
+    // Sem arquivo .glb configurado, só existe o didático.
+    if (tipo === 'fabricante' && !this.data.src) {
+      console.warn('[motor3d] nenhum .glb configurado; mantendo o modelo didático.');
+      tipo = 'didatico';
     }
+
+    this.limparCena();
+    this.modoAtual = tipo;
+
+    if (tipo === 'fabricante') this.carregarModelo();
+    else                       this.montarReserva();
+
+    return this.modoAtual;
+  },
+
+  /** Desmonta o modelo atual, deixando a entidade pronta para receber outro. */
+  limparCena: function () {
+    this.limparSelecao();
+
+    this.el.removeAttribute('gltf-model');
+    this.el.removeObject3D('mesh');
+    while (this.el.firstChild) this.el.removeChild(this.el.firstChild);
+
+    this.pecas       = {};
+    this.nosDoModelo = [];
+    this.explodida   = false;
+    this.anguloEixo  = 0;
   },
 
   /* -------------------------------------------------------------------
@@ -212,6 +267,7 @@ AFRAME.registerComponent('motor-industrial', {
    * ----------------------------------------------------------------- */
   carregarModelo: function () {
     const self = this;
+    this.usandoReserva = false;
 
     this.el.setAttribute('gltf-model', this.data.src);
 
@@ -219,16 +275,21 @@ AFRAME.registerComponent('motor-industrial', {
       self.mapearModelo();
       self.ajustarEscala();
 
-      // Nenhum nó reconhecido: o modelo não serve para interação por peça.
+      /* Nenhum nó reconhecido não é motivo para descartar o modelo.
+       *
+       * O .glb do fabricante veio de uma conversão de CAD, que agrupou tudo
+       * em poucas malhas sem nome. Ele continua valendo como representação
+       * realista do equipamento — só não oferece clique por peça nem vista
+       * explodida. Quem precisa disso troca para o modelo didático.
+       *
+       * Antes, o código caía no didático aqui e o modelo do fabricante nunca
+       * chegava a aparecer. */
       if (Object.keys(self.pecas).length === 0) {
-        console.warn(
-          '[motor3d] Nenhuma peça reconhecida no modelo. ' +
-          'Rode Motor3D.listarNosDoModelo() no console e preencha o MAPA_NOS. ' +
-          'Usando o modelo de reserva por enquanto.'
+        console.info(
+          '[motor3d] Modelo do fabricante exibido sem peças identificadas. ' +
+          'Para ter ficha técnica por componente, use o modelo didático. ' +
+          '(Rode Motor3D.listarNosDoModelo() para ver os nós do arquivo.)'
         );
-        self.el.removeAttribute('gltf-model');
-        self.montarReserva();
-        return;
       }
 
       self.finalizar();
@@ -291,18 +352,58 @@ AFRAME.registerComponent('motor-industrial', {
     const objeto = this.el.getObject3D('mesh');
     if (!objeto) return;
 
+    /* 1. Orientação.
+     * Programas de CAD costumam trabalhar com Z para cima, enquanto o glTF e
+     * o A-Frame usam Y. Sem corrigir, o motor aparece em pé, apoiado na
+     * tampa, em vez de deitado sobre os pés. */
+    const r = this.data.rotacaoModelo;
+    objeto.rotation.set(
+      THREE.MathUtils.degToRad(r.x),
+      THREE.MathUtils.degToRad(r.y),
+      THREE.MathUtils.degToRad(r.z)
+    );
+
+    /* 2. Escala.
+     * Modelos baixados vêm em unidades arbitrárias — este veio em milímetros.
+     * Normalizamos pelo maior lado, para o motor ter o tamanho real na cena. */
     const caixa = new THREE.Box3().setFromObject(objeto);
     const tamanho = caixa.getSize(new THREE.Vector3());
     const maior = Math.max(tamanho.x, tamanho.y, tamanho.z);
-    if (!maior || !isFinite(maior)) return;
+    if (maior && isFinite(maior)) {
+      objeto.scale.multiplyScalar(this.data.comprimento / maior);
+    }
 
-    const fator = this.data.comprimento / maior;
-    objeto.scale.multiplyScalar(fator);
-
-    // Recalcula depois da escala e recentraliza na origem.
+    /* 3. Centralização, para o modelo assentar sobre o marcador. */
     const caixa2 = new THREE.Box3().setFromObject(objeto);
-    const centro = caixa2.getCenter(new THREE.Vector3());
-    objeto.position.sub(centro);
+    objeto.position.sub(caixa2.getCenter(new THREE.Vector3()));
+
+    this.aplicarAcabamento(objeto);
+  },
+
+  /* -------------------------------------------------------------------
+   * Acabamento do modelo importado.
+   *
+   * O .glb veio de um conversor de CAD e chegou com um material único,
+   * branco fosco e sem textura — na cena ele parecia uma peça de gesso.
+   * Damos a ele um acabamento de aço pintado, que é como o equipamento
+   * realmente se apresenta.
+   *
+   * Só mexemos em materiais SEM textura: se o modelo for trocado por outro
+   * que traga suas próprias texturas, elas são preservadas.
+   * ----------------------------------------------------------------- */
+  aplicarAcabamento: function (objeto) {
+    const cor = this.data.corModelo;
+
+    objeto.traverse(function (no) {
+      if (!no.isMesh || !no.material || no.material.map) return;
+
+      const materiais = Array.isArray(no.material) ? no.material : [no.material];
+      materiais.forEach(function (m) {
+        if (m.color) m.color.set(cor);
+        if ('metalness' in m) m.metalness = 0.45;
+        if ('roughness' in m) m.roughness = 0.5;
+      });
+    });
   },
 
   /* -------------------------------------------------------------------
@@ -379,25 +480,44 @@ AFRAME.registerComponent('motor-industrial', {
         { geometry: 'primitive: torus; radius: 0.034; radiusTubular: 0.011', position: '-0.235 0 0', rotation: '0 90 0' }
       ],
       ventoinha: [
-        { geometry: 'primitive: cylinder; radius: 0.030; height: 0.045', position: '-0.285 0 0', rotation: '0 0 90' }
+        // Cubo da ventoinha.
+        { geometry: 'primitive: cylinder; radius: 0.030; height: 0.045', position: '-0.285 0 0', rotation: '0 0 90' },
+        // Tampa defletora: cilindro aberto que envolve as pás e direciona o ar
+        // sobre as aletas. Sem ela o motor parecia ter a ventoinha exposta,
+        // o que além de feio contraria a NR-12.
+        { geometry: 'primitive: cylinder; radius: 0.145; height: 0.10; openEnded: true',
+          position: '-0.295 0 0', rotation: '0 0 90', cor: '#24606f' },
+        // Grade traseira do defletor.
+        { geometry: 'primitive: circle; radius: 0.145', position: '-0.346 0 0',
+          rotation: '0 -90 0', cor: '#1d4f5c' }
       ],
       caixaLigacao: [
         { geometry: 'primitive: box; width: 0.16; height: 0.085; depth: 0.13', position: '0 0.175 0' },
-        { geometry: 'primitive: box; width: 0.165; height: 0.012; depth: 0.135', position: '0 0.222 0' }
+        { geometry: 'primitive: box; width: 0.168; height: 0.014; depth: 0.138', position: '0 0.224 0', cor: '#425c6b' },
+        // Prensa-cabos, por onde entra a alimentação.
+        { geometry: 'primitive: cylinder; radius: 0.013; height: 0.035', position: '-0.04 0.168 -0.077', rotation: '90 0 0', cor: '#2b3a44' },
+        { geometry: 'primitive: cylinder; radius: 0.013; height: 0.035', position: ' 0.04 0.168 -0.077', rotation: '90 0 0', cor: '#2b3a44' }
       ],
       placa: [
-        { geometry: 'primitive: plane; width: 0.10; height: 0.055', position: '0 0.03 0.150' }
+        // Base rebaixada da plaqueta, para ela não parecer flutuando.
+        { geometry: 'primitive: box; width: 0.105; height: 0.060; depth: 0.006',
+          position: '0 0.035 0.152', cor: '#8fa3ae' },
+        { geometry: 'primitive: plane; width: 0.092; height: 0.048', position: '0 0.035 0.156' }
       ]
     };
 
-    /* Aletas de refrigeração: 16 barras radiais em volta da carcaça. */
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * 360;
+    /* Aletas de refrigeração: 20 barras radiais em volta da carcaça, num tom
+     * mais claro que o corpo para que a superfície aletada se leia de longe.
+     * O trecho de cima é pulado, porque ali fica a caixa de ligação. */
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * 360;
+      if (ang > 66 && ang < 114) continue;              // vão da caixa
       FORMAS.carcaca.push({
-        geometry: 'primitive: box; width: 0.42; height: 0.022; depth: 0.010',
-        position: '0 ' + (0.143 * Math.cos(ang * Math.PI / 180)).toFixed(4) +
-                  ' ' + (0.143 * Math.sin(ang * Math.PI / 180)).toFixed(4),
-        rotation: (-ang).toFixed(2) + ' 0 0'
+        geometry: 'primitive: box; width: 0.40; height: 0.020; depth: 0.012',
+        position: '0 ' + (0.144 * Math.cos(ang * Math.PI / 180)).toFixed(4) +
+                  ' ' + (0.144 * Math.sin(ang * Math.PI / 180)).toFixed(4),
+        rotation: (-ang).toFixed(2) + ' 0 0',
+        cor: '#54737f'
       });
     }
 
@@ -408,7 +528,8 @@ AFRAME.registerComponent('motor-industrial', {
         geometry: 'primitive: box; width: 0.030; height: 0.075; depth: 0.008',
         position: '-0.285 ' + (0.062 * Math.cos(ang * Math.PI / 180)).toFixed(4) +
                   ' ' + (0.062 * Math.sin(ang * Math.PI / 180)).toFixed(4),
-        rotation: (-ang).toFixed(2) + ' 0 20'
+        rotation: (-ang).toFixed(2) + ' 0 20',
+        cor: '#3a93ad'
       });
     }
 
@@ -424,7 +545,9 @@ AFRAME.registerComponent('motor-industrial', {
         const parte = document.createElement('a-entity');
         parte.setAttribute('geometry', forma.geometry);
         parte.setAttribute('material', {
-          color: CORES_RESERVA[chave],
+          // Uma forma pode ter cor própria (aletas, tampa, prensa-cabo);
+          // sem isso, herda a cor da peça.
+          color: forma.cor || CORES_RESERVA[chave],
           metalness: 0.55,
           roughness: 0.45,
           side: forma.geometry.indexOf('plane') !== -1 ? 'double' : 'front'
@@ -463,11 +586,15 @@ AFRAME.registerComponent('motor-industrial', {
   finalizar: function () {
     if (this.data.clicavel) this.ligarCliques();
 
-    console.log('[motor3d] pronto —',
-      Object.keys(this.pecas).length, 'peças reconhecidas',
-      this.usandoReserva ? '(modelo de reserva)' : '(modelo importado)');
+    const total = Object.keys(this.pecas).length;
 
-    document.dispatchEvent(new CustomEvent('motor:pronto'));
+    console.log('[motor3d] pronto —', total, 'peças identificadas',
+      '(modelo ' + this.modoAtual + ')');
+
+    // O detalhe permite à interface saber se há peças clicáveis neste modelo.
+    document.dispatchEvent(new CustomEvent('motor:pronto', {
+      detail: { modo: this.modoAtual, pecas: total }
+    }));
   },
 
   /* -------------------------------------------------------------------
@@ -712,9 +839,31 @@ const Motor3D = {
               Object.keys(window.__motorInstancia.pecas).length > 0);
   },
 
-  /** true se está usando o modelo de reserva em vez do .glb. */
+  /** true se está usando o modelo didático em vez do .glb. */
   usandoReserva: function () {
     return !!(window.__motorInstancia && window.__motorInstancia.usandoReserva);
+  },
+
+  /**
+   * Troca o modelo exibido: 'fabricante' (o .glb) ou 'didatico' (por código).
+   * Retorna o modo que ficou ativo.
+   */
+  trocarModelo: function (tipo) {
+    return window.__motorInstancia
+      ? window.__motorInstancia.trocarPara(tipo)
+      : null;
+  },
+
+  /** Alterna entre os dois modelos. Retorna o modo que ficou ativo. */
+  alternarModelo: function () {
+    const inst = window.__motorInstancia;
+    if (!inst) return null;
+    return inst.trocarPara(inst.modoAtual === 'didatico' ? 'fabricante' : 'didatico');
+  },
+
+  /** 'fabricante' | 'didatico' */
+  modeloAtual: function () {
+    return window.__motorInstancia ? window.__motorInstancia.modoAtual : null;
   },
 
   /* -------------------------------------------------------------------

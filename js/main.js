@@ -175,13 +175,13 @@ function definirHudAberto(aberto) {
 }
 
 function renderizarListaPecas() {
-  if (!dom.listaPecas || typeof window.MOTOR === 'undefined' || !window.MOTOR?.pecas) {
+  if (!dom.listaPecas || typeof MOTOR === 'undefined' || !MOTOR?.pecas) {
     return;
   }
 
   dom.listaPecas.innerHTML = '';
 
-  for (const [chave, ficha] of Object.entries(window.MOTOR.pecas)) {
+  for (const [chave, ficha] of Object.entries(MOTOR.pecas)) {
     const li = document.createElement('li');
     const bt = document.createElement('button');
     bt.type = 'button';
@@ -205,8 +205,8 @@ function selecionarPeca(chave) {
     bt.classList.toggle('ativo', bt.dataset.peca === chave);
   });
 
-  if (typeof window.Interface !== 'undefined' && typeof window.Interface.abrirFicha === 'function') {
-    window.Interface.abrirFicha(chave);
+  if (typeof Interface !== 'undefined' && typeof Interface.abrirFicha === 'function') {
+    Interface.abrirFicha(chave);
   }
 }
 
@@ -286,8 +286,8 @@ function atualizarDetalhesModelo(modelo, metricas = null) {
   dom.specsResumo.innerHTML = '';
   const specs = [];
 
-  if (typeof window.MOTOR !== 'undefined' && window.MOTOR?.identificacao) {
-    const id = window.MOTOR.identificacao;
+  if (typeof MOTOR !== 'undefined' && MOTOR?.identificacao) {
+    const id = MOTOR.identificacao;
     if (id.tag) specs.push({ rotulo: 'Tag', valor: id.tag });
     if (Array.isArray(id.especificacoes)) {
       const chavesDesejadas = ['Potência nominal', 'Rotação nominal', 'Grau de proteção'];
