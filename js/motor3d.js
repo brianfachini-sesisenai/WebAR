@@ -6,7 +6,7 @@
  *  OBJETIVO
  *  Gerar o motor por código (sem importar .glb), com cada peça nascendo como
  *  uma entidade separada e nomeada. Isso mantém o repositório leve, faz o site
- *  carregar rápido no celular e torna trivial tornar cada peça clicável,
+ *  carregar rápido no tablet e torna trivial tornar cada peça clicável,
  *  destacá-la e aplicar a vista explodida.
  *
  *  USO NA CENA

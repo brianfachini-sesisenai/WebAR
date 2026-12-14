@@ -35,11 +35,15 @@
  *    evento 'peca:selecionada'     → e.detail.chave
  *    evento 'peca:limpa'
  *
- *  ⚠️ DUAS REGRAS DE OURO
+ *  ⚠️ TRÊS REGRAS DE OURO
  *     1. Exiba canal.texto (já vem formatado em pt-BR, com vírgula decimal) e
  *        pinte conforme canal.status. Não recalcule o alarme aqui — a
  *        classificação já vem pronta da telemetria.
  *     2. Não escreva cor em hexadecimal: use as variáveis de css/base.css.
+ *     3. Todo elemento de HUD que você criar deve nascer DENTRO de #hud. Na
+ *        tela de AR a sessão roda em tela cheia imersiva e só o conteúdo desse
+ *        contêiner aparece sobre a câmera — elemento criado fora dele some
+ *        durante a AR, sem erro nenhum no console. Ver contratos.md, seção 6.
  * ========================================================================== */
 
 'use strict';

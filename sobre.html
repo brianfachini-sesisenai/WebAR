@@ -9,18 +9,18 @@
      sustenta a credibilidade de engenharia do trabalho.
 
      TAREFAS
-       [ ] Identificação: disciplina (Realidade Virtual aplicada à Simulação
+       [x] Identificação: disciplina (Realidade Virtual aplicada à Simulação
            Industrial), turma MA77 e data
-       [ ] Tabela da equipe com os 5 integrantes e a tarefa de cada um
-       [ ] Referências normativas usadas nas fichas técnicas, com o número e o
+       [x] Tabela da equipe com os 5 integrantes e a tarefa de cada um
+       [x] Referências normativas usadas nas fichas técnicas, com o número e o
            título corretos de cada norma:
              NR-10 ............... segurança em instalações e serviços em eletricidade
              NR-12 ............... segurança no trabalho em máquinas e equipamentos
              ISO 10816-3 ......... avaliação de vibração mecânica
              ABNT NBR 17094-1 .... máquinas elétricas girantes: motores de indução
-       [ ] Créditos das bibliotecas de terceiros, com as respectivas licenças:
+       [x] Créditos das bibliotecas de terceiros, com as respectivas licenças:
              A-Frame (MIT) · AR.js (MIT)
-       [ ] Link de volta para index.html
+       [x] Link de volta para index.html
 
      ⚠️ Confira o número e o título de cada norma antes de publicar. Citar norma
         errada num trabalho técnico é pior do que não citar.
@@ -38,7 +38,183 @@
 
 <body class="tela-home">
 
-  <!-- TODO (André): escrever o conteúdo a partir daqui. -->
+  <header class="hero">
+    <nav aria-label="Navegação principal">
+      <a class="bt" href="index.html">← Voltar para a página inicial</a>
+    </nav>
+    <h1>Equipe e referências técnicas</h1>
+    <p>
+      <strong>Gêmeo Digital em Realidade Aumentada — Motor Industrial</strong><br>
+      Disciplina: Realidade Virtual aplicada à Simulação Industrial · Turma MA77 · Dezembro de 2026
+    </p>
+  </header>
+
+  <main>
+
+    <section class="secao" aria-labelledby="titulo-equipe">
+      <h2 id="titulo-equipe">Equipe e divisão de responsabilidades</h2>
+      <div class="cartao">
+        <table>
+          <thead>
+            <tr>
+              <th>Integrante</th>
+              <th>Responsabilidade</th>
+              <th>Módulos principais</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Brian Fachini</td>
+              <td>Núcleo 3D, simulação de telemetria, cena de Realidade Aumentada e integração no GitHub Pages</td>
+              <td><code>js/motor3d.js</code>, <code>js/telemetria.js</code>, <code>ar.html</code>, <code>js/app-ar.js</code></td>
+            </tr>
+            <tr>
+              <td>Augusto Pedroti Dantas</td>
+              <td>Interface de monitoramento (HUD), cards de sensores, minigráficos, log de alarmes e painel de ficha técnica</td>
+              <td><code>js/interface.js</code>, <code>css/interface.css</code></td>
+            </tr>
+            <tr>
+              <td>Adriel Soares</td>
+              <td>Modo 3D sem câmera e controle de câmera orbital (plano B para dispositivos sem câmera)</td>
+              <td><code>visualizador.html</code>, <code>js/orbita.js</code></td>
+            </tr>
+            <tr>
+              <td>André Matteussi</td>
+              <td>Base de dados técnica do motor, fichas dos 10 componentes e referências normativas</td>
+              <td><code>js/fichas.js</code>, <code>sobre.html</code></td>
+            </tr>
+            <tr>
+              <td>Bruno Rafael Varela Nunes</td>
+              <td>Identidade visual, estilos base, página inicial, capturas de tela e documentação final</td>
+              <td><code>css/base.css</code>, <code>css/home.css</code>, <code>index.html</code>, <code>README.md</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-ativo">
+      <h2 id="titulo-ativo">Resumo técnico do ativo monitorado</h2>
+      <div class="cartao" id="resumo-motor">
+        <p id="motor-cabecalho"></p>
+        <p id="motor-local"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Parâmetro</th>
+              <th>Especificação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-especificacoes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-normas">
+      <h2 id="titulo-normas">Referências normativas</h2>
+      <p>
+        Os parâmetros construtivos, limiares de operação e alertas de segurança das fichas técnicas
+        foram fundamentados nas seguintes normas técnicas e regulamentadoras:
+      </p>
+      <div class="cartao">
+        <ul>
+          <li>
+            <strong>NR-10 — Segurança em Instalações e Serviços em Eletricidade</strong>
+            (Ministério do Trabalho e Emprego — MTE): aplicada aos procedimentos de desenergização,
+            bloqueio e etiquetagem (LOTO), constatação de ausência de tensão e alertas de risco elétrico
+            no estator e na caixa de ligação (380 V trifásico).
+          </li>
+          <li>
+            <strong>NR-12 — Segurança no Trabalho em Máquinas e Equipamentos</strong>
+            (Ministério do Trabalho e Emprego — MTE): aplicada à identificação de riscos mecânicos em
+            partes girantes (eixo, acoplamento, rotor e ventoinha), exigência de proteções fixas e
+            cuidados com superfícies aquecidas.
+          </li>
+          <li>
+            <strong>ISO 10816-3 — Mechanical vibration — Evaluation of machine vibration by measurements
+            on non-rotating parts — Part 3: Industrial machines with nominal power above 15 kW and nominal
+            speeds between 120 r/min and 15 000 r/min when measured in situ</strong>:
+            referência para os limiares de severidade de vibração radial RMS em máquinas do Grupo 2
+            montadas em base rígida (Alarme: 4,5 mm/s · Trip: 7,1 mm/s; norma posteriormente revisada pela ISO 20816-3).
+          </li>
+          <li>
+            <strong>ABNT NBR 17094-1 — Máquinas elétricas girantes — Parte 1: Motores de indução
+            trifásicos — Requisitos</strong> (Associação Brasileira de Normas Técnicas — ABNT):
+            referência para requisitos de rendimento (IR3), carcaça IEC 160M, classe de isolamento,
+            ensaios e marcação obrigatória da placa de identificação.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-creditos">
+      <h2 id="titulo-creditos">Créditos e licenças de bibliotecas de terceiros</h2>
+      <div class="cartao">
+        <table>
+          <thead>
+            <tr>
+              <th>Biblioteca</th>
+              <th>Finalidade no projeto</th>
+              <th>Licença</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://aframe.io/" target="_blank" rel="noopener noreferrer">A-Frame (v1.5.0)</a></td>
+              <td>Renderização da cena 3D declarativa em WebGL/WebXR e interação com os componentes do motor</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td><a href="https://ar-js-org.github.io/AR.js-Docs/" target="_blank" rel="noopener noreferrer">AR.js (v3.4)</a></td>
+              <td>Rastreamento óptico de marcador (Hiro) e composição de Realidade Aumentada no navegador</td>
+              <td>MIT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>
+      Turma MA77 — Realidade Virtual aplicada à Simulação Industrial ·
+      <a href="index.html">Voltar à página inicial</a>
+    </p>
+  </footer>
+
+  <script src="js/fichas.js"></script>
+  <script>
+    'use strict';
+
+    (function preencherResumoAtivo() {
+      if (typeof MOTOR === 'undefined' || !MOTOR.identificacao) return;
+
+      var id = MOTOR.identificacao;
+      var cabecalho = document.getElementById('motor-cabecalho');
+      var local = document.getElementById('motor-local');
+      var tbody = document.getElementById('tabela-especificacoes');
+
+      if (cabecalho) {
+        cabecalho.textContent = id.tag + ' — ' + id.descricao;
+      }
+      if (local) {
+        local.textContent = 'Localização: ' + id.local;
+      }
+      if (tbody && Array.isArray(id.especificacoes)) {
+        id.especificacoes.forEach(function (item) {
+          var tr = document.createElement('tr');
+          var tdRotulo = document.createElement('td');
+          var tdValor = document.createElement('td');
+          tdRotulo.textContent = item.rotulo;
+          tdValor.textContent = item.valor;
+          tr.appendChild(tdRotulo);
+          tr.appendChild(tdValor);
+          tbody.appendChild(tr);
+        });
+      }
+    })();
+  </script>
 
 </body>
 </html>

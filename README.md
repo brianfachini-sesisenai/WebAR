@@ -1,53 +1,133 @@
 # Gêmeo Digital em Realidade Aumentada — Motor Industrial
 
-> ⚠️ **Documentação em construção.** Este arquivo é um esqueleto: o conteúdo
-> final é tarefa do Bruno, montado a partir dos arquivos `docs/parte-*.md` que
-> cada integrante escreve sobre a própria contribuição.
+> [!NOTE]
+> **Status da documentação:** estrutura consolidada. Após o merge dos Pull Requests e a publicação no GitHub Pages, basta preencher o link do site publicado, inserir as imagens em `docs/capturas/` e incorporar os resumos individuais de `docs/parte-*.md`.
 
-Protótipo **WebAR** de visualização e monitoramento de um motor de indução
-trifásico industrial, desenvolvido para a Unidade Curricular de *Realidade
-Virtual aplicada à Simulação Industrial* — Turma MA77.
+Protótipo **WebAR** de visualização e monitoramento de um motor de indução trifásico industrial, desenvolvido na Unidade Curricular de **Realidade Virtual aplicada à Simulação Industrial** — **Turma MA77**.
 
 ---
 
 ## 🔗 Links da entrega
 
-| | |
+| Item | Endereço |
 |---|---|
-| **Repositório** | _(preencher)_ |
-| **Site publicado** | _(preencher)_ |
-
-> O site e a API de telemetria são publicados juntos na **Vercel**, a partir
-> deste mesmo repositório. A escolha pela Vercel no lugar do GitHub Pages se
-> deve à API: o Pages serve apenas arquivos estáticos e não executa funções
-> no servidor.
+| **Repositório GitHub** | https://github.com/brianfachini-sesisenai/WebAR |
+| **Aplicação (GitHub Pages)** | _(preencher após publicação)_ |
+| **Documentação técnica** | [`docs/contratos.md`](docs/contratos.md) · [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md) |
 
 ---
 
-## Seções a escrever
+## 🎯 Objetivo e modos de visualização
 
-- [ ] **Título e objetivo do projeto** — o que é e qual problema industrial resolve
-- [ ] **Funcionamento passo a passo** — captura da câmera → rastreamento do
-      marcador → renderização do modelo → telemetria → interação
-- [ ] **Instruções de uso** — como imprimir o marcador e abrir a aplicação,
-      incluindo o aviso de que a AR exige `https://`
-- [ ] **Tecnologias utilizadas** — HTML5, CSS3, JavaScript, A-Frame 1.5, AR.js 3.4
-- [ ] **Estrutura de arquivos** — o que cada arquivo faz
-- [ ] **Divisão de tarefas** — quem fez o quê (consolidar os `docs/parte-*.md`)
-- [ ] **Capturas de tela** — imagens de `docs/capturas/`
-- [ ] **Referências normativas** — NR-10, NR-12, ISO 10816-3, ABNT NBR 17094-1
+O projeto demonstra a aplicação de um **Gêmeo Digital** diretamente no navegador para apoiar atividades de inspeção, treinamento e manutenção industrial. O usuário visualiza um motor trifásico de 10 peças, acompanha 6 canais de telemetria simulada em tempo real e consulta fichas técnicas e alertas de segurança por componente.
+
+| Modo | Página | Quando usar | Recursos principais |
+|---|---|---|---|
+| **Realidade Aumentada (WebAR)** | [`ar.html`](ar.html) | Celular ou computador com câmera em `https://` | Rastreamento do marcador Hiro, motor 3D sobreposto ao vídeo e HUD translúcido |
+| **Visualizador 3D (Plano B)** | [`visualizador.html`](visualizador.html) | Computadores sem câmera ou ambiente sem marcador | Câmera orbital (arrastar/zoom), lista lateral de peças e mesmo HUD de telemetria |
 
 ---
 
-## Equipe
+## ⚙️ Funcionamento passo a passo
 
-| Integrante | Responsabilidade |
+```mermaid
+flowchart LR
+  A["1. Câmera do navegador"] --> B["2. AR.js (Marcador Hiro)"]
+  B --> C["3. A-Frame (Motor 3D)"]
+  C --> D["4. Telemetria (6 sensores)"]
+  D --> E["5. HUD, Alarmes e Ficha Técnica"]
+```
+
+| Etapa | Descrição |
 |---|---|
-| Brian Fachini | Modelo 3D, cena de AR e simulação de telemetria |
-| Augusto Pedroti Dantas | Interface de monitoramento e ficha técnica |
-| Adriel Soares | Modo 3D e controle de câmera orbital |
-| André Matteussi | Base de dados técnica e referências normativas |
-| Bruno Rafael Varela Nunes | Identidade visual, página inicial e documentação |
+| **1. Captura da câmera** | O navegador solicita permissão de vídeo e transmite a imagem ao vivo para a cena WebAR. |
+| **2. Rastreamento do marcador** | O **AR.js** detecta o marcador Hiro e calcula sua posição e orientação 3D em tempo real. |
+| **3. Renderização do modelo** | O **A-Frame** exibe o motor trifásico de 10 peças com rotação proporcional ao RPM e vista explodida. |
+| **4. Telemetria simulada** | O módulo de sensores simula temperatura, vibração, corrente, tensão, rotação e fator de potência, alimentando cards, minigráficos e log de alarmes. |
+| **5. Interação com componentes** | Ao tocar em uma peça no 3D (ou na lista lateral), a interface abre sua ficha técnica e destaca os riscos associados. |
 
-Detalhamento em [`docs/divisao-de-tarefas.md`](docs/divisao-de-tarefas.md).
-Contratos técnicos entre os módulos em [`docs/contratos.md`](docs/contratos.md).
+---
+
+## 📋 Instruções de uso
+
+> [!IMPORTANT]
+> A Realidade Aumentada no navegador exige contexto seguro (**`https://`** ou **`localhost`**). Nunca teste o modo AR abrindo `index.html` diretamente do disco (`file://`).
+
+1. **Prepare o marcador:** imprima [`assets/marcador-hiro.png`](assets/marcador-hiro.png) seguindo os critérios abaixo.
+2. **Abra o site publicado** pelo link do GitHub Pages.
+3. **Escolha o modo:** clique em **Abrir em AR**, autorize a câmera e aponte para o marcador bem iluminado; se estiver sem câmera, clique em **Abrir no modo 3D**.
+
+| Requisito do marcador Hiro | Especificação |
+|---|---|
+| **Fundo** | Papel branco, sem reflexo |
+| **Tamanho mínimo** | 8 × 8 cm |
+| **Integridade** | Borda preta completa, sem cortes ou dobras |
+
+---
+
+## 🛠️ Tecnologias utilizadas
+
+| Tecnologia | Versão | Papel no projeto |
+|---|---|---|
+| **HTML5** | — | Estrutura semântica das páginas (`index.html`, `ar.html`, `visualizador.html`, `sobre.html`) |
+| **CSS3** | — | Identidade visual com Custom Properties (`:root`), layout responsivo e HUD |
+| **JavaScript** | ES5/ES6 | Simulação de telemetria, câmera orbital, fichas técnicas e reatividade do HUD |
+| **A-Frame** | `1.5.0` | Renderização WebGL/3D declarativa e componentes customizados |
+| **AR.js** | `3.4` | Rastreamento de marcador Hiro via câmera diretamente no navegador |
+
+---
+
+## 📁 Estrutura de arquivos
+
+| Caminho | Responsável | Função |
+|---|---|---|
+| [`index.html`](index.html) | Bruno | Página inicial com apresentação, instruções e marcador Hiro |
+| [`ar.html`](ar.html) | Brian | Cena de Realidade Aumentada com câmera e marcador |
+| [`visualizador.html`](visualizador.html) | Adriel | Modo 3D sem câmera com câmera orbital e lista de peças |
+| [`sobre.html`](sobre.html) | André | Equipe, créditos das bibliotecas e referências normativas |
+| [`css/base.css`](css/base.css) | Bruno | Variáveis de tema (`:root`), reset, classes `.status-*` e componentes base |
+| [`css/home.css`](css/home.css) | Bruno | Estilos das páginas de conteúdo (`index.html` e `sobre.html`) |
+| [`css/interface.css`](css/interface.css) | Augusto | Estilos do HUD sobreposto às cenas AR e 3D |
+| [`js/motor3d.js`](js/motor3d.js) | Brian | Modelo 3D procedural do motor (10 peças, rotação e vista explodida) |
+| [`js/telemetria.js`](js/telemetria.js) | Brian | Simulação dos 6 sensores, estados e injeção de falhas |
+| [`js/interface.js`](js/interface.js) | Augusto | Cards de sensor, minigráficos, selo de status, alarmes e ficha técnica |
+| [`js/orbita.js`](js/orbita.js) | Adriel | Controle de câmera orbital no modo 3D |
+| [`js/fichas.js`](js/fichas.js) | André | Dados de placa do motor e fichas técnicas das 10 peças |
+| [`js/app-ar.js`](js/app-ar.js) | Brian | Detecção do marcador, tratamento de erro de câmera e aviso HTTPS |
+| [`assets/marcador-hiro.png`](assets/marcador-hiro.png) | — | Marcador Hiro oficial para impressão |
+| [`assets/favicon.svg`](assets/favicon.svg) | Bruno | Ícone vetorial da aplicação |
+
+---
+
+## 👥 Equipe e divisão de tarefas
+
+| Integrante | Responsabilidade | Branch sugerida (Conventional Branch) | Relatório individual |
+|---|---|---|---|
+| **Brian Fachini** | Núcleo 3D, cena AR, simulação de telemetria, integração de PRs e GitHub Pages | `feat/motor-3d-telemetria-ar` | [`docs/parte-brian.md`](docs/parte-brian.md) |
+| **Augusto Pedroti Dantas** | Interface de monitoramento (cards, gráficos, alarmes e painel de ficha técnica) | `feat/interface-hud-monitoramento` | [`docs/parte-augusto.md`](docs/parte-augusto.md) |
+| **Adriel Soares** | Modo 3D sem câmera e controle de câmera orbital | `feat/visualizador-3d-orbita` | [`docs/parte-adriel.md`](docs/parte-adriel.md) |
+| **André Matteussi** | Base de dados técnica das peças e referências normativas | `feat/fichas-tecnicas-e-sobre` | [`docs/parte-andre.md`](docs/parte-andre.md) |
+| **Bruno Rafael Varela Nunes** | Identidade visual, página inicial e documentação final | `feat/identidade-visual-home` · `docs/readme-e-relatorio` | [`docs/parte-bruno.md`](docs/parte-bruno.md) |
+
+---
+
+## 📸 Capturas de tela
+
+> _(Salvar as imagens em `docs/capturas/` após a publicação no GitHub Pages e atualizar os caminhos abaixo.)_
+
+| Tela | Desktop | Celular |
+|---|---|---|
+| **Página inicial (`index.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
+| **Realidade Aumentada (`ar.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
+| **Modo 3D (`visualizador.html`)** | _(adicionar captura)_ | _(adicionar captura)_ |
+
+---
+
+## 📚 Referências normativas
+
+| Norma | Escopo |
+|---|---|
+| **NR-10** | Segurança em instalações e serviços em eletricidade |
+| **NR-12** | Segurança no trabalho em máquinas e equipamentos |
+| **ISO 10816-3** | Avaliação de vibração mecânica |
+| **ABNT NBR 17094-1** | Máquinas elétricas girantes: motores de indução |

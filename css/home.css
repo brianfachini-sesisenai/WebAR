@@ -12,12 +12,184 @@
  *    [ ] .bt / .bt-primario — botões de "Abrir em AR" e "Abrir no modo 3D"
  *    [ ] .secao — espaçamento e hierarquia das seções de conteúdo
  *    [ ] Listas numeradas do passo a passo, legíveis e bem espaçadas
- *    [ ] .marcador — destaque para a imagem do marcador que será impresso
+ *    [ ] .marcador — destaque para a imagem do marcador, que será aberta na
+ *        tela de outro aparelho (não há impressora). Dê bastante contraste e
+ *        um fundo branco generoso em volta: é assim que o AR.js detecta melhor.
  *    [ ] .rodape
  *    [ ] Largura máxima de leitura (algo entre 70 e 80 caracteres por linha)
- *    [ ] Responsivo: testar em 360 px de largura
+ *    [ ] Responsivo: o alvo é o TABLET EM PAISAGEM (~1024 px), que é o aparelho
+ *        da apresentação. Deixe bom nele primeiro; depois confira em 360 px.
  *
  *  ⚠️ Use as variáveis de css/base.css. Nada de cor em hexadecimal aqui.
  * ========================================================================== */
 
-/* TODO (Bruno): escrever a partir daqui. */
+.tela-home .container {
+  width: 100%;
+  max-width: 76ch;
+  margin-inline: auto;
+  padding-inline: var(--espaco);
+}
+
+/* ----- Hero --------------------------------------------------------------- */
+.hero {
+  padding: calc(var(--espaco) * 3) 0 calc(var(--espaco) * 2.5);
+  border-bottom: 1px solid var(--cor-borda);
+  background-color: var(--cor-superficie);
+}
+
+.hero h1 {
+  margin-top: calc(var(--espaco) * 0.75);
+}
+
+.hero-subtitulo {
+  color: var(--cor-texto-fraco);
+  font-size: 1.0625rem;
+  max-width: 62ch;
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espaco) * 0.75);
+  margin-top: calc(var(--espaco) * 1.5);
+}
+
+/* ----- Botões da página inicial ------------------------------------------- */
+.bt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.bt:hover {
+  border-color: var(--cor-destaque);
+  transform: translateY(-1px);
+}
+
+.bt-primario {
+  background-color: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: var(--cor-fundo);
+}
+
+.bt-primario:hover {
+  filter: brightness(1.08);
+}
+
+/* ----- Seções de conteúdo ------------------------------------------------- */
+.secao {
+  padding-block: calc(var(--espaco) * 2.25);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.secao:last-of-type {
+  border-bottom: none;
+}
+
+.secao h2 {
+  margin-bottom: var(--espaco);
+}
+
+.secao code {
+  font-family: var(--fonte-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+}
+
+/* ----- Listas numeradas --------------------------------------------------- */
+.passo-a-passo {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: calc(var(--espaco) * 0.85);
+}
+
+.passo-a-passo li::marker {
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
+/* ----- Marcador Hiro para impressão --------------------------------------- */
+.marcador {
+  margin: calc(var(--espaco) * 1.5) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espaco);
+}
+
+.marcador img {
+  width: min(220px, 100%);
+  height: auto;
+  padding: 0.75rem;
+  background-color: white;
+  border-radius: var(--raio);
+}
+
+.marcador figcaption {
+  max-width: 48ch;
+}
+
+/* ----- Lista de tecnologias ----------------------------------------------- */
+.lista-tecnologias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ----- Rodapé ------------------------------------------------------------- */
+.rodape {
+  margin-top: var(--espaco);
+  padding-block: calc(var(--espaco) * 1.75);
+  border-top: 1px solid var(--cor-borda);
+  background-color: var(--cor-superficie);
+}
+
+.rodape-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco);
+}
+
+.rodape-conteudo p {
+  margin: 0;
+}
+
+.rodape-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco);
+}
+
+/* ----- Responsividade (360 px e telas pequenas) --------------------------- */
+@media (max-width: 480px) {
+  .hero {
+    padding-block: calc(var(--espaco) * 2);
+  }
+
+  .hero-acoes {
+    flex-direction: column;
+  }
+
+  .bt {
+    width: 100%;
+  }
+
+  .secao {
+    padding-block: calc(var(--espaco) * 1.5);
+  }
+}
