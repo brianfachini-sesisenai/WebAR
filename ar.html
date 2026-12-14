@@ -3,92 +3,38 @@
      ar.html — Tela de Realidade Aumentada
      -----------------------------------------------------------------------------
      RESPONSÁVEL: Brian Fachini
+     MODELO 3D (.glb): Adriel Soares
 
-     OBJETIVO
-     Abrir a câmera do tablet e ancorar o motor 3D no mundo real, com o HUD de
-     telemetria sobreposto.
+     COMO FUNCIONA
+     O AR.js procura o marcador Hiro em cada quadro da câmera e calcula sua
+     posição e orientação no espaço. O A-Frame então desenha o motor ancorado
+     nesse marcador, de modo que ele acompanha o movimento do tablet.
 
-     DISPOSITIVO: tablet Android (Chrome). Sem impressora disponível — portanto
-     a solução NÃO pode depender de marcador impresso em papel.
+     DISPOSITIVO: tablet Android, em paisagem.
+     O marcador é exibido na tela de outro aparelho — não há impressora.
+     Ver docs/divisao-de-tarefas.md, seção 8.
 
-     ============================================================================
-     ✅ DECISÃO TOMADA: AR.js com marcador exibido em outra tela
-     ============================================================================
-     Não foi possível verificar se o tablet suporta ARCore antes da entrega.
-     Como a alternativa sem marcador (WebXR) só funciona em aparelhos
-     compatíveis, e a demonstração simplesmente não existiria num tablet
-     incompatível, optou-se pelo caminho que funciona em QUALQUER Android com
-     câmera.
+     ⚠️ A Realidade Aumentada só funciona em https:// ou localhost. Abrir este
+        arquivo direto do disco não libera a câmera.
 
-     Sem impressora: o marcador Hiro é aberto na tela de um celular ou
-     notebook, e o tablet aponta para ela. Zero papel, zero dependência de
-     recurso do aparelho.
-
-       [ ] Montar a <a-scene> com arjs e <a-marker preset="hiro">
-       [ ] Pôr a entidade motor-industrial dentro do marcador
-       [ ] Ajustar escala do motor para a tela grande em paisagem
-       [ ] Ouvir markerFound / markerLost para mostrar e esconder a dica
-       [ ] Testar apontando para uma tela: baixe o brilho do aparelho que
-           exibe o marcador, porque reflexo e brilho atrapalham a detecção
-
-     ---------------------------------------------------------------------------
-     UPGRADE OPCIONAL — WebXR sem marcador (só se sobrar tempo DEPOIS da entrega
-     estar fechada, e só se o tablet se mostrar compatível)
-     ---------------------------------------------------------------------------
-     O A-Frame tem o componente ar-hit-test, que posiciona qualquer entidade
-     numa superfície real detectada — funcionaria com o nosso motor gerado por
-     código, sem precisar de arquivo .glb. Exige ARCore no aparelho.
-
-     A detecção em tempo de execução é simples, e vale deixar preparada:
-       navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')
-
-     ⚠️ Se um dia esse upgrade entrar, a sessão WebXR roda em tela cheia
-        imersiva e o HUD só aparece se for declarado como DOM overlay, que
-        aceita um único elemento. É por isso que mantivemos a regra do
-        contêiner #hud mesmo não sendo obrigatória no AR.js: ela não custa
-        nada agora e deixa esse caminho aberto.
-
-     ============================================================================
-
-     TAREFAS COMUNS
-       [ ] Iluminação: ambient + directional (sem luz, o modelo fica chapado)
-       [ ] Clique nas peças: cursor="rayOrigin: mouse" e
-           raycaster="objects: .clicavel" na cena
-       [ ] Criar os contêineres do HUD com os ids da tabela abaixo,
-           todos dentro de #hud
-       [ ] Ajustar escala do motor para tela grande em paisagem
-       [ ] ⚠️ TESTAR NO TABLET DA APRESENTAÇÃO, e cedo
-
-     IDS QUE O HUD PRECISA TER  (contrato com o interface.js do Augusto)
-       #hud ................. contêiner único de TODO o HUD (exigido pelo overlay)
-       #selo-status ......... selo de status geral
-       #painel-sensores ..... contêiner dos 6 cards de sensor
-       #painel-ficha ........ painel lateral da ficha técnica
-       #bt-fechar-ficha ..... botão de fechar o painel
-       #log-eventos ......... lista do log de alarmes
-       #bt-motor ............ ligar / parar o motor
-       #bt-falha ............ injetar / remover a falha de rolamento
-       #bt-explodir ......... vista explodida
-       #bt-reset ............ reset da visualização
-     IDS ESPECÍFICOS DESTA TELA  (usados pelo app-ar.js)
-       #marcador ............ a entidade <a-marker>
-       #dica-marcador ....... dica "aponte para o marcador"
-       #aviso-https ......... aviso de página fora de HTTPS
-
-     ⚠️ A ordem dos <script> no fim do arquivo é obrigatória: bibliotecas →
-        dados → componentes 3D → interface. Ver docs/contratos.md, seção 5.
+     TROCAR O MODELO DE RESERVA PELO .glb DO ADRIEL
+     Enquanto o arquivo não chega, o componente monta um motor com primitivas,
+     para a equipe não ficar bloqueada. Quando o modelo estiver pronto:
+       1. salve o arquivo em assets/motor.glb
+       2. descomente o <a-asset-item> abaixo
+       3. troque  motor-industrial  por  motor-industrial="src: #modeloMotor"
+       4. abra o console e rode Motor3D.listarNosDoModelo() para conferir
+          quais peças foram reconhecidas, e ajuste o MAPA_NOS em js/motor3d.js
 ============================================================================== -->
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Visualização em AR — Motor Industrial</title>
+  <title>Visualização em AR — Motor MOT-TR-1042</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
-  <!-- 1. Bibliotecas externas -->
+  <!-- 1. Bibliotecas: A-Frame (render 3D) e AR.js (rastreamento do marcador) -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-
-  <!-- AR.js: faz o rastreamento do marcador pela câmera -->
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
 
   <link rel="stylesheet" href="css/base.css">
@@ -97,10 +43,100 @@
 
 <body class="tela-ar">
 
-  <!-- TODO (Brian): montar a cena de AR e o HUD a partir daqui.
-       Lembre: todo o HUD dentro de um único <div id="hud"> . -->
+  <!-- =====================================================================
+       CENA DE REALIDADE AUMENTADA
+       · arjs ................ usa a webcam e procura marcadores de padrão
+       · cursor rayOrigin .... permite tocar nas peças do modelo
+       · raycaster objects ... restringe o toque ao que tem a classe clicavel
+       ================================================================== -->
+  <a-scene
+      embedded
+      vr-mode-ui="enabled: false"
+      renderer="colorManagement: true; antialias: true"
+      arjs="sourceType: webcam; detectionMode: mono; patternRatio: 0.5; debugUIEnabled: false"
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clicavel">
 
-  <!-- 2. Dados → 3. Componentes 3D → 4. Interface -->
+    <a-assets>
+      <!-- Descomente quando o modelo do Adriel estiver em assets/motor.glb
+      <a-asset-item id="modeloMotor" src="assets/motor.glb"></a-asset-item>
+      -->
+    </a-assets>
+
+    <!-- Iluminação: ambiente suave mais uma direcional, para dar volume -->
+    <a-entity light="type: ambient; intensity: 0.75"></a-entity>
+    <a-entity light="type: directional; intensity: 0.85" position="1 2 1"></a-entity>
+
+    <!-- Tudo dentro do marcador só aparece quando ele é reconhecido -->
+    <a-marker id="marcador" preset="hiro" smooth="true" smoothCount="8" smoothTolerance="0.01">
+      <!-- Para usar o .glb:  motor-industrial="src: #modeloMotor" -->
+      <a-entity motor-industrial
+                position="0 0.30 0"
+                rotation="0 -25 0"></a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <!-- =====================================================================
+       HUD — todo o conteúdo sobreposto vive dentro de #hud.
+       A estrutura interna é preenchida pelo interface.js (Augusto);
+       aqui ficam apenas os contêineres com os ids do contrato.
+       Ver docs/contratos.md, seção 6.
+       ================================================================== -->
+  <div id="hud">
+
+    <header class="hud-topo">
+      <div class="hud-identificacao">
+        <span class="hud-tag mono">MOT-TR-1042</span>
+        <span class="hud-local">Casa de bombas — Setor 2</span>
+      </div>
+      <div id="selo-status" class="selo status-parado">MOTOR PARADO</div>
+    </header>
+
+    <!-- Cards dos 6 sensores -->
+    <section id="painel-sensores" class="painel-sensores" aria-label="Sensores"></section>
+
+    <!-- Ficha técnica da peça selecionada -->
+    <aside id="painel-ficha" class="painel-ficha oculto">
+      <button id="bt-fechar-ficha" class="bt-fechar" aria-label="Fechar ficha técnica">✕</button>
+    </aside>
+
+    <!-- Log de eventos e alarmes -->
+    <section id="log-eventos" class="log-eventos" aria-label="Log de eventos"></section>
+
+    <!-- Barra de comandos -->
+    <nav class="barra-comandos" aria-label="Comandos">
+      <button id="bt-motor"    class="bt">▶ Ligar motor</button>
+      <button id="bt-falha"    class="bt">⚠ Injetar falha</button>
+      <button id="bt-explodir" class="bt">⛶ Vista explodida</button>
+      <button id="bt-reset"    class="bt">⟲ Reset</button>
+      <a href="index.html" class="bt bt-secundario">← Início</a>
+    </nav>
+
+    <!-- Dica exibida enquanto o marcador não está visível -->
+    <div id="dica-marcador" class="dica-marcador">
+      Aponte a câmera para o marcador <strong>Hiro</strong>
+    </div>
+
+  </div>
+
+  <!-- Aviso de página fora de HTTPS: a câmera não abre nesse caso -->
+  <div id="aviso-https" class="aviso-bloqueio oculto">
+    <p><strong>A câmera não pode ser aberta.</strong></p>
+    <p>A Realidade Aumentada só funciona em endereços <code>https://</code>.
+       Acesse o site pelo link publicado.</p>
+    <p><a href="visualizador.html">Abrir o modo 3D (sem câmera)</a></p>
+  </div>
+
+  <!-- Aviso de permissão de câmera negada -->
+  <div id="aviso-camera" class="aviso-bloqueio oculto">
+    <p><strong>Não foi possível acessar a câmera.</strong></p>
+    <p>Verifique se a permissão foi concedida ao navegador e recarregue a página.</p>
+    <p><a href="visualizador.html">Abrir o modo 3D (sem câmera)</a></p>
+  </div>
+
+  <!-- 2. Dados → 3. Componentes 3D → 4. Interface (ordem obrigatória) -->
   <script src="js/fichas.js"></script>
   <script src="js/telemetria.js"></script>
   <script src="js/motor3d.js"></script>
